@@ -15,13 +15,7 @@ services:
     startCommand: gunicorn run:app
 
     envVars:
-      - key: MYSQL_HOST
-        sync: false
-      - key: MYSQL_USER
-        sync: false
-      - key: MYSQL_PASSWORD
-        sync: false
-      - key: MYSQL_DB
+      - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET_KEY
         sync: false

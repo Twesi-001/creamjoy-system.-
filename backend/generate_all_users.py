@@ -1,13 +1,18 @@
+from dotenv import load_dotenv
+import os
 
-import mysql.connector
+import MySQLdb
 from werkzeug.security import generate_password_hash
 
-# Database connection
-conn = mysql.connector.connect(
-    host='localhost',
-    user='root',
-    password='Peacebewithyouall@2023!1',
-    database='creamjoy_db'
+load_dotenv()
+
+conn = MySQLdb.connect(
+    host=os.getenv('MYSQL_HOST', 'localhost'),
+    user=os.getenv('MYSQL_USER', 'root'),
+    passwd=os.getenv('MYSQL_PASSWORD', ''),
+    db=os.getenv('MYSQL_DB', ''),
+    port=int(os.getenv('MYSQL_PORT', '3306')),
+    charset='utf8mb4',
 )
 
 cursor = conn.cursor()

@@ -21,7 +21,14 @@ def get_products():
             FROM products p
             LEFT JOIN flavours f ON p.flavour_id = f.flavour_id
             LEFT JOIN pack_sizes s ON p.size_id = s.size_id
-            ORDER BY f.flavour_name, FIELD(s.size_name, '5L', '2L', '1L', '300ml')
+            ORDER BY f.flavour_name,
+                CASE s.size_name
+                    WHEN '5L' THEN 1
+                    WHEN '2L' THEN 2
+                    WHEN '1L' THEN 3
+                    WHEN '300ml' THEN 4
+                    ELSE 5
+                END
         """)
         
         print(f"✅ Products found: {len(products)}")

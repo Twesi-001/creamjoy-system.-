@@ -48,7 +48,14 @@ class Product:
             FROM products p
             JOIN flavours f ON p.flavour_id = f.flavour_id
             JOIN pack_sizes s ON p.size_id = s.size_id
-            ORDER BY f.flavour_name, FIELD(s.size_name, '5L', '2L', '1L', '300ml')
+            ORDER BY f.flavour_name,
+                CASE s.size_name
+                    WHEN '5L' THEN 1
+                    WHEN '2L' THEN 2
+                    WHEN '1L' THEN 3
+                    WHEN '300ml' THEN 4
+                    ELSE 5
+                END
         """)
     
     @staticmethod
@@ -102,7 +109,7 @@ class Order:
     @staticmethod
     def create(customer_id, order_date, delivery_date, payment_method, total_amount):
         return execute_insert("""
-            INSERT INTO orders (customer_id, order_date, delivery_date, payment_method, payment_status, total_amount)
+            INSERT INTO orders (customer_id, order_date, delivery_date, payment_method, payment_status, total_amount_ugx)
             VALUES (%s, %s, %s, %s, 'pending', %s)
         """, (customer_id, order_date, delivery_date, payment_method, total_amount))
     

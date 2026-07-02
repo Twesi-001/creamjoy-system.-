@@ -13,7 +13,7 @@ def create_expenditure():
     quantity = data.get('quantity')
     unit = data.get('unit')
     amount_ugx = data.get('amount_ugx')
-    paid_by = data.get('paid_by')
+    paid_by_id = data.get('paid_by_id') or data.get('paid_by')
     expenditure_date = data.get('expenditure_date')
     notes = data.get('notes')
     
@@ -21,9 +21,9 @@ def create_expenditure():
         return jsonify({'error': 'Category and amount required'}), 400
     
     expenditure_id = execute_insert("""
-        INSERT INTO expenditures (category, description, quantity, unit, amount_ugx, paid_by, expenditure_date, notes)
+        INSERT INTO expenditures (category, description, quantity, unit, amount_ugx, paid_by_id, expenditure_date, notes)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-    """, (category, description, quantity, unit, amount_ugx, paid_by, expenditure_date, notes))
+    """, (category, description, quantity, unit, amount_ugx, paid_by_id, expenditure_date, notes))
     
     return jsonify({
         'message': 'Expenditure recorded successfully',

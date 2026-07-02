@@ -39,7 +39,7 @@ def change_password():
     # Update password
     new_hash = generate_password_hash(new_password)
     execute_update("""
-        UPDATE staff SET password_hash = %s, updated_at = NOW()
+        UPDATE staff SET password_hash = %s, updated_at = CURRENT_TIMESTAMP
         WHERE staff_id = %s
     """, (new_hash, staff_id))
     
@@ -70,7 +70,7 @@ def admin_reset_password(user_id):
     # Update password
     new_hash = generate_password_hash(new_password)
     execute_update("""
-        UPDATE staff SET password_hash = %s, updated_at = NOW()
+        UPDATE staff SET password_hash = %s, updated_at = CURRENT_TIMESTAMP
         WHERE staff_id = %s
     """, (new_hash, user_id))
     

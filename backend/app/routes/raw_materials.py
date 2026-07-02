@@ -143,7 +143,7 @@ def update_stock(material_id):
         execute_update("""
             UPDATE raw_materials 
             SET current_stock = current_stock + %s,
-                last_restocked = CURDATE()
+                last_restocked = CURRENT_DATE
             WHERE material_id = %s
         """, (quantity, material_id))
         message = f'Added {quantity} units to stock'

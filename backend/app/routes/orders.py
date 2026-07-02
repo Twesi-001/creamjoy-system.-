@@ -119,7 +119,7 @@ def create_order():
             total_amount += price * quantity
         
         # Validate payment method
-        valid_payment_methods = ['cash', 'mobile_money', 'credit']
+        valid_payment_methods = ['cash', 'mobile_money', 'credit', 'bank_transfer']
         if payment_method not in valid_payment_methods:
             return jsonify({'error': f'Invalid payment method. Must be one of: {valid_payment_methods}'}), 400
         
@@ -168,7 +168,7 @@ def update_order_status(order_id):
         if not status:
             return jsonify({'error': 'Status is required'}), 400
         
-        valid_statuses = ['pending', 'paid', 'partial']
+        valid_statuses = ['pending', 'paid', 'partial', 'overdue']
         if status not in valid_statuses:
             return jsonify({'error': f'Invalid status. Must be one of: {valid_statuses}'}), 400
         

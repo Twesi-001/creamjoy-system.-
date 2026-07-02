@@ -1,7 +1,7 @@
 from flask import Flask
 from flask_cors import CORS
 from app.config import Config
-from app.database import mysql
+from app.database import execute_query
 
 def create_app():
     app = Flask(__name__)
@@ -24,8 +24,6 @@ def create_app():
          expose_headers=["Content-Type", "Authorization"],
          supports_credentials=True,
          max_age=3600)
-    
-    mysql.init_app(app)
     
     # Register blueprints
     from app.routes import api_bp
@@ -55,10 +53,17 @@ def create_app():
     
     @app.route('/health')
     def health():
+        database_status = 'connected'
+        try:
+            execute_query('SELECT 1')
+        except Exception as exc:
+            database_status = f'error: {exc}'
+
         return {
             'status': 'ok',
             'system': 'CreamJoy API',
-            'version': '1.0.0'
+            'version': '1.0.0',
+            'database': database_status
         }, 200
     
     return app
