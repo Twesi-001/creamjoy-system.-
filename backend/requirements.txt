@@ -4,4 +4,4 @@ PyJWT==2.8.0
 python-dotenv==1.0.0
 Werkzeug==2.3.6
 gunicorn==21.2.0
-mysqlclient==2.2.8
+pymysql==1.1.0
