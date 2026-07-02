@@ -2,12 +2,23 @@ from flask import Flask
 from flask_cors import CORS
 from app.config import Config
 from app.database import execute_query
+from dotenv import load_dotenv
+import os
+
+# Load environment variables from .env file
+load_dotenv()
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     
-    # ✅ FIXED: Single CORS configuration with explicit origins
+    # Print for debugging
+    print("=" * 60)
+    print("🔍 APP INITIALIZED:")
+    print(f"   DATABASE_URL in app.config: {app.config.get('DATABASE_URL')}")
+    print("=" * 60)
+    
+    # CORS configuration
     allowed_origins = [
         "https://creamjoy-frontend.vercel.app",
         "https://creamjoy-system-in97.vercel.app",
