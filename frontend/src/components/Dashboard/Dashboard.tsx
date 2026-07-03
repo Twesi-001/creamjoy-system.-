@@ -1,5 +1,6 @@
+
 /* eslint-disable react-hooks/set-state-in-effect */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -13,15 +14,16 @@ import {
     LineElement,
     Filler
 } from 'chart.js';
-import { Bar, Doughnut, Line } from 'react-chartjs-2';
+import { Bar, Line } from 'react-chartjs-2';
 import {
     BatchAPI,
     OrderAPI,
     DeliveryAPI,
-    RawMaterialAPI,
+    InventoryAPI,
     CreditAPI,
     CustomerAPI,
-    ProductAPI
+    ProductAPI,
+    RawMaterialAPI
 } from '../../api/api';
 import MetricCard from './MetricCard';
 import './Dashboard.css';
@@ -41,70 +43,62 @@ ChartJS.register(
 
 // ============ TYPE DEFINITIONS ============
 
-// Batch types
 interface Batch {
     batch_id: number;
     batch_number: string;
     batch_date: string;
     total_units: number;
     status: string;
-    product_id?: number;
-    [key: string]: unknown;
+    created_at?: string;
 }
 
-// Order types
 interface Order {
     order_id: number;
-    order_number: string;
+    order_number?: string;
     order_date: string;
     status: string;
     customer_id: number;
     total_amount: number;
-    [key: string]: unknown;
 }
 
-// Delivery types
 interface Delivery {
     delivery_id: number;
     delivery_date: string;
     status: string;
     order_id: number;
-    [key: string]: unknown;
 }
 
-// Credit types
+
 interface CreditSummary {
     total_outstanding: number;
-    total_credit: number;
-    [key: string]: unknown;
 }
 
-// Customer types
-interface Customer {
+interface CustomerData {
     customer_id: number;
     name: string;
-    email: string;
-    phone: string;
-    [key: string]: unknown;
+    location?: string | null;
+    phone?: string | null;
+    customer_type?: string;
+    notes?: string;
+    created_at?: string;
 }
 
-// Product types
 interface Product {
     product_id: number;
     product_name: string;
     price: number;
-    [key: string]: unknown;
 }
 
-interface LowStockItem {
+interface RawMaterial {
     material_id: number;
-    product_name: string;
-    quantity: number;
-    reorder_level: number;
-    supplier_name?: string;
+    material_name: string;
+    unit: string;
+    cost_per_unit_ugx: number;
+    current_stock: number;
+    minimum_stock: number;
+    low_stock?: boolean;
 }
 
-// Metric data interface
 interface MetricData {
     todayBatches: number;
     pendingDeliveries: number;
@@ -116,62 +110,25 @@ interface MetricData {
     totalRevenue: number;
 }
 
-// Chart data interface
 interface ChartData {
     labels: string[];
     datasets: {
         label: string;
         data: number[];
-        backgroundColor: string | string[];
+        backgroundColor: string;
         borderColor?: string;
-        borderRadius?: number;
-        borderWidth?: number;
         fill?: boolean;
         tension?: number;
-        pointRadius?: number;
+        borderRadius?: number;
     }[];
 }
 
-// Daily batch data
 interface DailyBatch {
     date: string;
     count: number;
 }
 
-const toNumber = (value: unknown): number => {
-    const numericValue = typeof value === 'string' ? Number.parseFloat(value) : Number(value);
-    return Number.isFinite(numericValue) ? numericValue : 0;
-};
-
-const formatCurrency = (value: number): string =>
-    `UGX ${value.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })}`;
-
-const ROLE_LABELS: Record<string, string> = {
-    admin: 'System Admin',
-    sales: 'Sales',
-    supervisor: 'Supervisor',
-    production: 'Production',
-    delivery: 'Delivery',
-    maintenance: 'Maintenance'
-};
-
 const Dashboard: React.FC = () => {
-    const [userRole, setUserRole] = useState<string>(() => {
-        const userStr = localStorage.getItem('user');
-        if (!userStr) {
-            return 'delivery';
-        }
-
-        try {
-            const parsed = JSON.parse(userStr) as { role?: string };
-            return parsed.role || 'delivery';
-        } catch {
-            return 'delivery';
-        }
-    });
     const [metrics, setMetrics] = useState<MetricData>({
         todayBatches: 0,
         pendingDeliveries: 0,
@@ -183,98 +140,67 @@ const Dashboard: React.FC = () => {
         totalRevenue: 0
     });
     const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string>('');
     const [recentBatches, setRecentBatches] = useState<Batch[]>([]);
-    const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([]);
+    const [lowStockItems, setLowStockItems] = useState<RawMaterial[]>([]);
     const [chartData, setChartData] = useState<ChartData | null>(null);
-    const [deliveryChartData, setDeliveryChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
 
-    const normalizedRole = userRole.toLowerCase();
-    const showRevenueInsights = normalizedRole === 'admin';
-
-    // Helper function to get last 7 days
-    const getLast7Days = (): string[] => {
+    const getLast7Days = useCallback((): string[] => {
         const dates: string[] = [];
-        for (let i = 6; i >= 0; i--) {
+        for (let i = 6; i >= 0; i -= 1) {
             const date = new Date();
             date.setDate(date.getDate() - i);
             dates.push(date.toISOString().split('T')[0]);
         }
         return dates;
-    };
+    }, []);
 
-    // Helper function to get status badge class
-    const getStatusBadgeClass = (status: string): string => {
+    const getStatusBadgeClass = useCallback((status: string): string => {
         const statusMap: Record<string, string> = {
-            'completed': 'badge-success',
-            'pending': 'badge-warning',
-            'in-progress': 'badge-info',
-            'cancelled': 'badge-danger',
-            'delivered': 'badge-success',
-            'failed': 'badge-danger'
+            completed: 'badge-success',
+            pending: 'badge-warning',
+            in_progress: 'badge-info',
+            cancelled: 'badge-danger',
+            delivered: 'badge-success',
+            failed: 'badge-danger'
         };
-        return statusMap[status.toLowerCase()] || 'badge-secondary';
-    };
-
-    useEffect(() => {
-        const updateUserRole = () => {
-            const userStr = localStorage.getItem('user');
-            if (!userStr) {
-                setUserRole('delivery');
-                return;
-            }
-
-            try {
-                const parsed = JSON.parse(userStr) as { role?: string };
-                setUserRole(parsed.role || 'delivery');
-            } catch {
-                setUserRole('delivery');
-            }
-        };
-
-        window.addEventListener('storage', updateUserRole);
-        window.addEventListener('user-updated', updateUserRole);
-
-        updateUserRole();
-
-        return () => {
-            window.removeEventListener('storage', updateUserRole);
-            window.removeEventListener('user-updated', updateUserRole);
-        };
+        return statusMap[status?.toLowerCase()] || 'badge-secondary';
     }, []);
 
     const fetchDashboardData = useCallback(async (): Promise<void> => {
+        setLoading(true);
+        setError('');
         try {
             const [
                 batchesRes,
                 ordersRes,
                 deliveriesRes,
-                lowStockRes,
                 creditRes,
                 customersRes,
-                productsRes
+                productsRes,
+                rawMaterialsRes
             ] = await Promise.all([
                 BatchAPI.getAll(),
                 OrderAPI.getAll(),
                 DeliveryAPI.getAll(),
-                RawMaterialAPI.getLowStock(),
+                InventoryAPI.getAll(),
                 CreditAPI.getSummary(),
                 CustomerAPI.getAll(),
-                ProductAPI.getAll()
+                ProductAPI.getAll(),
+                RawMaterialAPI.getAll()
             ]);
 
             const batches = (batchesRes?.data || []) as Batch[];
             const orders = (ordersRes?.data || []) as unknown as Order[];
             const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
-            const lowStockMaterials = (lowStockRes?.data || []) as Array<Record<string, unknown>>;
-            const credit = (creditRes?.data || {}) as unknown as CreditSummary;
-            const customers = (customersRes?.data || []) as Customer[];
+            const credit = (creditRes?.data || { total_outstanding: 0 }) as unknown as CreditSummary;
+            const customers = (customersRes?.data || []) as unknown as CustomerData[];
             const products = (productsRes?.data || []) as unknown as Product[];
+            const rawMaterials = (rawMaterialsRes?.data || []) as unknown as RawMaterial[];
 
-            // Get today's date
             const today = new Date().toISOString().split('T')[0];
-            
-            // Calculate metrics
+
             const todayBatches = batches.filter(
                 (batch: Batch) => batch.batch_date === today
             ).length;
@@ -283,13 +209,15 @@ const Dashboard: React.FC = () => {
                 (delivery: Delivery) => delivery.status === 'pending'
             ).length;
 
-            const lowStock = lowStockMaterials.length;
+            const lowStock = rawMaterials.filter(
+                (item: RawMaterial) => item.current_stock <= item.minimum_stock
+            ).length;
 
             const totalOrders = orders.length;
             const totalCustomers = customers.length;
             const totalProducts = products.length;
             const totalRevenue = orders.reduce(
-                (sum: number, order: Order) => sum + toNumber(order.total_amount),
+                (sum: number, order: Order) => sum + (order.total_amount || 0),
                 0
             );
 
@@ -304,44 +232,14 @@ const Dashboard: React.FC = () => {
                 totalRevenue
             });
 
-            // Set recent data
             setRecentBatches(batches.slice(0, 5));
-            setLowStockItems(
-                lowStockMaterials.map((item) => ({
-                    material_id: toNumber(item.material_id),
-                    product_name:
-                        typeof item.material_name === 'string' && item.material_name
-                            ? item.material_name
-                            : typeof item.product_name === 'string' && item.product_name
-                                ? item.product_name
-                                : `Material #${toNumber(item.material_id)}`,
-                    quantity: toNumber(item.current_stock),
-                    reorder_level: toNumber(item.minimum_stock),
-                    supplier_name: typeof item.supplier_name === 'string' ? item.supplier_name : undefined
-                }))
-            );
+            setLowStockItems(rawMaterials.filter((item: RawMaterial) => item.current_stock <= item.minimum_stock));
 
-            // Prepare chart data
             const last7Days: string[] = getLast7Days();
             const dailyBatches: DailyBatch[] = last7Days.map((date: string) => ({
                 date,
                 count: batches.filter((batch: Batch) => batch.batch_date === date).length
             }));
-
-            const deliveryStatusData = [
-                { label: 'Pending', count: deliveries.filter((delivery: Delivery) => delivery.status === 'pending').length, color: '#F59E0B' },
-                { label: 'Dispatched', count: deliveries.filter((delivery: Delivery) => delivery.status === 'dispatched').length, color: '#1D9E75' },
-                { label: 'Delivered', count: deliveries.filter((delivery: Delivery) => delivery.status === 'delivered').length, color: '#2563EB' }
-            ].filter((item) => item.count > 0);
-
-            const revenueByDay = last7Days.map((date: string) => ({
-                date,
-                revenue: orders
-                    .filter((order: Order) => order.order_date.split('T')[0] === date)
-                    .reduce((sum: number, order: Order) => sum + toNumber(order.total_amount), 0)
-            }));
-
-            console.log('Daily Batches:', dailyBatches);
 
             setChartData({
                 labels: dailyBatches.map((d: DailyBatch) => d.date),
@@ -350,69 +248,76 @@ const Dashboard: React.FC = () => {
                         label: 'Batches Produced',
                         data: dailyBatches.map((d: DailyBatch) => d.count),
                         backgroundColor: '#1D9E75',
-                        borderRadius: 4,
+                        borderRadius: 4
                     }
                 ]
             });
 
-            setDeliveryChartData({
-                labels: deliveryStatusData.map((item) => item.label),
-                datasets: [
-                    {
-                        label: 'Deliveries',
-                        data: deliveryStatusData.map((item) => item.count),
-                        backgroundColor: deliveryStatusData.map((item) => item.color),
-                        borderWidth: 0
-                    }
-                ]
+            const dailyRevenue = last7Days.map((date: string) => {
+                const dayOrders = orders.filter((order: Order) => order.order_date === date);
+                return dayOrders.reduce((sum: number, order: Order) => sum + (order.total_amount || 0), 0);
             });
 
             setRevenueChartData({
-                labels: revenueByDay.map((item) => item.date),
+                labels: last7Days,
                 datasets: [
                     {
-                        label: 'Revenue',
-                        data: revenueByDay.map((item) => item.revenue),
-                        backgroundColor: 'rgba(29, 158, 117, 0.15)',
+                        label: 'Revenue (UGX)',
+                        data: dailyRevenue,
+                        backgroundColor: 'rgba(29, 158, 117, 0.2)',
                         borderColor: '#1D9E75',
-                        borderWidth: 2,
                         fill: true,
-                        tension: 0.38,
-                        pointRadius: 3
+                        tension: 0.4
                     }
                 ]
             });
-
-        } catch (err: unknown) {
-            console.error('Error fetching dashboard data:', err);
+        } catch {
+            setError('Unable to load dashboard data right now. Please try again.');
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [getLast7Days]);
 
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
+    const handleRetry = (): void => {
+        fetchDashboardData();
+    };
+
+    if (loading && !metrics.todayBatches) {
+        return (
+            <div className="dashboard">
+                <div className="loading-state">
+                    <div className="spinner" />
+                    <p>Loading dashboard...</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="dashboard">
             <div className="dashboard-header">
-                <div>
-                    <div className="header-top">
-                        <h1>
-                            <i className="bi bi-speedometer2" aria-hidden="true"></i>
-                            <span>Dashboard</span>
-                        </h1>
-                        {showRevenueInsights && (
-                            <span className="role-tag">{ROLE_LABELS[normalizedRole] || userRole}</span>
-                        )}
-                    </div>
-                    <p className="dashboard-welcome">Welcome to the CreamJoy Management System</p>
-                    {showRevenueInsights && (
-                        <p className="role-message">Revenue and delivery insights are enabled for your role.</p>
-                    )}
-                </div>
+                <h1>Dashboard</h1>
+                <p>Welcome to the CreamJoy Management System</p>
             </div>
+
+            {error && (
+                <div className="error-message">
+                    <i className="bi bi-exclamation-circle" />
+                    <span>{error}</span>
+                    <button
+                        type="button"
+                        className="btn-retry"
+                        onClick={handleRetry}
+                    >
+                        <i className="bi bi-arrow-repeat" />
+                        Retry
+                    </button>
+                </div>
+            )}
 
             <div className="metrics-grid">
                 <MetricCard
@@ -436,176 +341,148 @@ const Dashboard: React.FC = () => {
                 <MetricCard
                     title="Credit Outstanding"
                     value={`UGX ${metrics.creditOutstanding.toLocaleString()}`}
-                    icon="bi bi-cash-coin"
+                    icon="bi bi-wallet2"
                     color="info"
                 />
-                {showRevenueInsights && (
-                    <MetricCard
-                        title="Revenue Collected (7 Days)"
-                        value={formatCurrency(metrics.totalRevenue)}
-                        icon="bi bi-graph-up-arrow"
-                        color="success"
-                    />
-                )}
             </div>
-
-            {showRevenueInsights && (
-                <div className="dashboard-insights">
-                    <div className="chart-section revenue-chart">
-                        <h3>Revenue Trend (Last 7 Days)</h3>
-                        {loading ? (
-                            <div className="loading-state">
-                                <div className="spinner" aria-hidden="true"></div>
-                                <p>Loading revenue data...</p>
-                            </div>
-                        ) : revenueChartData ? (
-                            <div className="chart-container">
-                                <Line
-                                    data={revenueChartData}
-                                    options={{
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        plugins: {
-                                            legend: {
-                                                display: false,
-                                            },
-                                        },
-                                        scales: {
-                                            y: {
-                                                beginAtZero: true,
-                                                ticks: {
-                                                    callback: (value) => formatCurrency(Number(value)),
-                                                },
-                                            },
-                                        },
-                                    }}
-                                />
-                            </div>
-                        ) : (
-                            <p>No revenue data available</p>
-                        )}
-                    </div>
-
-                    <div className="chart-section role-chart">
-                        <h3>Delivery Status</h3>
-                        {loading ? (
-                            <div className="loading-state">
-                                <div className="spinner" aria-hidden="true"></div>
-                                <p>Loading delivery data...</p>
-                            </div>
-                        ) : deliveryChartData ? (
-                            <div className="chart-container">
-                                <Doughnut
-                                    data={deliveryChartData}
-                                    options={{
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        plugins: {
-                                            legend: {
-                                                position: 'bottom',
-                                            },
-                                        },
-                                        cutout: '65%'
-                                    }}
-                                />
-                            </div>
-                        ) : (
-                            <p>No delivery data available</p>
-                        )}
-                    </div>
-                </div>
-            )}
 
             <div className="dashboard-content">
                 <div className="chart-section">
                     <h3>Production Activity (Last 7 Days)</h3>
                     {loading ? (
-                        <div className="loading-state">
-                            <div className="spinner" aria-hidden="true"></div>
-                            <p>Loading chart data...</p>
-                        </div>
+                        <p>Loading chart data...</p>
                     ) : chartData ? (
-                        <div className="chart-container">
-                            <Bar
-                                data={chartData}
-                                options={{
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: {
-                                        legend: {
-                                            display: false,
-                                        },
-                                    },
-                                    scales: {
-                                        y: {
-                                            beginAtZero: true,
-                                            ticks: {
-                                                stepSize: 1,
-                                            },
-                                        },
-                                    },
-                                }}
-                            />
-                        </div>
+                        <Bar
+                            data={chartData}
+                            options={{
+                                responsive: true,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            stepSize: 1
+                                        }
+                                    }
+                                }
+                            }}
+                        />
                     ) : (
                         <p>No chart data available</p>
                     )}
                 </div>
 
-                {showRevenueInsights && (
-                    <div className="chart-section low-stock-section">
-                        <h3>Low Stock Alerts</h3>
-                        {lowStockItems.length > 0 ? (
-                            <ul className="low-stock-list">
-                                {lowStockItems.map((item) => (
-                                    <li key={`${item.product_name}-${item.quantity}`}>
-                                        <div>
-                                            <strong>{item.product_name}</strong>
-                                            <span>Reorder level: {item.reorder_level}</span>
-                                        </div>
-                                        <span className="badge badge-warning">Qty {item.quantity}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p>No low stock items found.</p>
-                        )}
-                    </div>
-                )}
-
-                <div className="recent-section">
-                    <h3>Recent Batches</h3>
+                <div className="chart-section">
+                    <h3>Revenue Trend (Last 7 Days)</h3>
                     {loading ? (
-                        <p>Loading...</p>
-                    ) : recentBatches.length === 0 ? (
-                        <p className="empty-state">No recent batches found</p>
+                        <p>Loading chart data...</p>
+                    ) : revenueChartData ? (
+                        <Line
+                            data={revenueChartData}
+                            options={{
+                                responsive: true,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            callback: (value: number | string) => `UGX ${Number(value).toLocaleString()}`
+                                        }
+                                    }
+                                }
+                            }}
+                        />
                     ) : (
-                        <table className="recent-table">
-                            <thead>
-                                <tr>
-                                    <th>Batch #</th>
-                                    <th>Date</th>
-                                    <th>Total Units</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentBatches.map((batch: Batch) => (
-                                    <tr key={batch.batch_id}>
-                                        <td>{batch.batch_number}</td>
-                                        <td>{batch.batch_date}</td>
-                                        <td>{batch.total_units || 0}</td>
-                                        <td>
-                                            <span className={`badge ${getStatusBadgeClass(batch.status)}`}>
-                                                {batch.status}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <p>No revenue data available</p>
                     )}
                 </div>
+            </div>
+
+            <div className="low-stock-section">
+                <div className="section-header">
+                    <h3>
+                        <i className="bi bi-exclamation-triangle" />
+                        Low Stock Items
+                    </h3>
+                    <span className="low-stock-count">{lowStockItems.length} items</span>
+                </div>
+                {lowStockItems.length === 0 ? (
+                    <div className="low-stock-empty">
+                        <i className="bi bi-check-circle" />
+                        <p>All items are well stocked</p>
+                    </div>
+                ) : (
+                    <div className="low-stock-grid">
+                        {lowStockItems.map((item) => (
+                            <div key={item.material_id} className="low-stock-card">
+                                <div className="low-stock-icon">
+                                    <i className="bi bi-box-seam" />
+                                </div>
+                                <div className="low-stock-info">
+                                    <h4>{item.material_name}</h4>
+                                    <div className="low-stock-details">
+                                        <span>
+                                            Current: <strong>{item.current_stock}</strong> {item.unit}
+                                        </span>
+                                        <span className="min-stock">
+                                            Min: {item.minimum_stock} {item.unit}
+                                        </span>
+                                    </div>
+                                    <div className="stock-bar">
+                                        <div
+                                            className="stock-bar-fill"
+                                            style={{
+                                                width: `${Math.min((item.current_stock / item.minimum_stock) * 100, 100)}%`
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            <div className="recent-section">
+                <h3>Recent Batches</h3>
+                {loading ? (
+                    <p>Loading...</p>
+                ) : recentBatches.length === 0 ? (
+                    <p className="empty-state">No recent batches found</p>
+                ) : (
+                    <table className="recent-table">
+                        <thead>
+                            <tr>
+                                <th><i className="bi bi-upc-scan" /> Batch #</th>
+                                <th><i className="bi bi-calendar-event" /> Date</th>
+                                <th><i className="bi bi-boxes" /> Total Units</th>
+                                <th><i className="bi bi-info-circle" /> Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {recentBatches.map((batch: Batch) => (
+                                <tr key={batch.batch_id}>
+                                    <td>{batch.batch_number}</td>
+                                    <td>{batch.batch_date}</td>
+                                    <td>{batch.total_units || 0}</td>
+                                    <td>
+                                        <span className={`badge ${getStatusBadgeClass(batch.status)}`}>
+                                            {batch.status}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
             </div>
         </div>
     );
