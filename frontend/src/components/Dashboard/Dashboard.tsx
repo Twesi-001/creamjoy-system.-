@@ -381,12 +381,14 @@ const Dashboard: React.FC = () => {
                     value={metrics.totalRevenue}
                     icon="bi bi-cash-stack"
                     color="success"
+                    isCurrency={true}
                 />
                 <MetricCard
                     title="Credit Outstanding"
                     value={metrics.creditOutstanding}
                     icon="bi bi-wallet2"
                     color="info"
+                    isCurrency={true}
                 />
             </div>
 

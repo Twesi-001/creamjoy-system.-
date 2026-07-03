@@ -6,23 +6,32 @@ interface MetricCardProps {
     value: string | number;
     icon: string;
     color?: 'primary' | 'warning' | 'danger' | 'info' | 'success' | 'secondary';
+    isCurrency?: boolean;
 }
 
 const MetricCard: React.FC<MetricCardProps> = ({
     title,
     value,
     icon,
-    color = 'primary'
+    color = 'primary',
+    isCurrency = false
 }) => {
-    // Format large numbers
     const formatValue = (val: string | number): string => {
-        if (typeof val === 'number') {
-            if (val >= 1000000) {
-                return (val / 1000000).toFixed(1) + 'M';
-            }
-            return val.toLocaleString();
+        // If it's already a string, return as-is (for safety)
+        if (typeof val === 'string') {
+            return val;
         }
-        return val;
+        
+        // Format number with commas
+        let formatted: string;
+        if (val >= 1000000) {
+            formatted = (val / 1000000).toFixed(1) + 'M';
+        } else {
+            formatted = val.toLocaleString();
+        }
+        
+        // Add currency prefix if needed
+        return isCurrency ? `UGX ${formatted}` : formatted;
     };
 
     return (
