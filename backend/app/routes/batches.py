@@ -9,9 +9,8 @@ from datetime import datetime
 @api_bp.route('/batches', methods=['GET'])
 @token_required
 def get_batches():
-    """Get all batches"""
+    """Get all batches with total units"""
     try:
-        # Get all batches with staff information
         batches = execute_query("""
             SELECT 
                 b.batch_id,
@@ -21,6 +20,7 @@ def get_batches():
                 b.status,
                 b.notes,
                 b.created_at,
+                b.total_units,
                 s.name as staff_name,
                 sup.name as supervisor_name
             FROM batches b
@@ -29,18 +29,15 @@ def get_batches():
             ORDER BY b.batch_date DESC, b.created_at DESC
         """)
         
-        # For each batch, get its products
+        # Get products for each batch
         for batch in batches:
             products = execute_query("""
                 SELECT 
                     bp.batch_product_id,
                     bp.product_id,
                     bp.quantity_produced as quantity,
-                    p.flavour_id,
-                    p.size_id,
                     f.flavour_name,
-                    s.size_name,
-                    p.unit_price_ugx as unit_price
+                    s.size_name
                 FROM batch_products bp
                 JOIN products p ON bp.product_id = p.product_id
                 JOIN flavours f ON p.flavour_id = f.flavour_id
@@ -70,20 +67,16 @@ def create_batch():
         supervisor_id = data.get('supervisor_id')
         products = data.get('products', [])
         
-        # Validate required fields
         if not batch_date:
             return jsonify({'error': 'Batch date is required'}), 400
         
         if not products or len(products) == 0:
             return jsonify({'error': 'At least one product is required'}), 400
         
-        # Generate batch number - max 20 characters
-        # Format: BATCH + YYMMDD + sequential number
-        # Example: BATCH240715001 (13 characters)
+        # Generate batch number
         now = datetime.now()
         date_str = now.strftime('%y%m%d')
         
-        # Get the count of batches created today to generate sequential number
         today_batches = execute_query("""
             SELECT COUNT(*) as count 
             FROM batches 
@@ -91,10 +84,11 @@ def create_batch():
         """, (f'BATCH{date_str}%',))
         
         count = today_batches[0]['count'] if today_batches else 0
-        seq_num = str(count + 1).zfill(3)  # 001, 002, 003...
-        
+        seq_num = str(count + 1).zfill(3)
         batch_number = f"BATCH{date_str}{seq_num}"
-        # Example: BATCH240715001 (13 characters - well within 20 limit)
+        
+        # Calculate total units
+        total_units = sum(p.get('quantity', 0) for p in products)
         
         # Insert batch
         batch_id = execute_insert("""
@@ -105,8 +99,9 @@ def create_batch():
                 status, 
                 notes, 
                 staff_id, 
-                supervisor_id
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                supervisor_id,
+                total_units
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         """, (
             batch_number, 
             batch_date, 
@@ -114,7 +109,8 @@ def create_batch():
             'pending', 
             notes, 
             staff_id, 
-            supervisor_id
+            supervisor_id,
+            total_units
         ))
         
         if not batch_id:
@@ -141,6 +137,7 @@ def create_batch():
                 b.status,
                 b.notes,
                 b.created_at,
+                b.total_units,
                 s.name as staff_name,
                 sup.name as supervisor_name
             FROM batches b
@@ -175,6 +172,7 @@ def get_batch(batch_id):
                 b.status,
                 b.notes,
                 b.created_at,
+                b.total_units,
                 s.name as staff_name,
                 sup.name as supervisor_name
             FROM batches b
@@ -192,11 +190,8 @@ def get_batch(batch_id):
                 bp.batch_product_id,
                 bp.product_id,
                 bp.quantity_produced as quantity,
-                p.flavour_id,
-                p.size_id,
                 f.flavour_name,
-                s.size_name,
-                p.unit_price_ugx as unit_price
+                s.size_name
             FROM batch_products bp
             JOIN products p ON bp.product_id = p.product_id
             JOIN flavours f ON p.flavour_id = f.flavour_id
@@ -224,7 +219,6 @@ def update_batch_status(batch_id):
         if not status:
             return jsonify({'error': 'Status is required'}), 400
         
-        # Check if batch exists
         existing = execute_query(
             "SELECT batch_id FROM batches WHERE batch_id = %s",
             (batch_id,)
