@@ -1,5 +1,3 @@
-/* eslint-disable no-empty-pattern */
-
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -28,7 +26,6 @@ import {
 import MetricCard from './MetricCard';
 import './Dashboard.css';
 
-// Register ChartJS components
 ChartJS.register(
     CategoryScale,
     LinearScale,
@@ -145,41 +142,22 @@ const Dashboard: React.FC = () => {
     const [lowStockItems, setLowStockItems] = useState<RawMaterial[]>([]);
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
-    const [] = useState<number>(0);
 
-    // Helper to parse date string like "03 Jul 2026" to Date object
-    const parseBatchDate = (dateStr: string): Date | null => {
-        if (!dateStr) return null;
-        try {
-            const parts = dateStr.split(' ');
-            if (parts.length === 3) {
-                const day = parseInt(parts[0]);
-                const monthStr = parts[1];
-                const year = parseInt(parts[2]);
-                
-                const monthMap: Record<string, number> = {
-                    'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
-                    'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
-                };
-                const month = monthMap[monthStr];
-                if (month !== undefined && !isNaN(day) && !isNaN(year)) {
-                    return new Date(year, month, day);
-                }
-            }
-            const date = new Date(dateStr);
-            if (!isNaN(date.getTime())) {
-                return date;
-            }
-            return null;
-        } catch {
-            return null;
-        }
+    // ✅ SIMPLIFIED: Get today's date in "DD MMM YYYY" format
+    const getTodayStr = (): string => {
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, '0');
+        const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][today.getMonth()];
+        const year = today.getFullYear();
+        return `${day} ${month} ${year}`;
     };
 
-    const isSameDay = (date1: Date, date2: Date): boolean => {
-        return date1.getFullYear() === date2.getFullYear() &&
-               date1.getMonth() === date2.getMonth() &&
-               date1.getDate() === date2.getDate();
+    // ✅ SIMPLIFIED: Format date to "DD MMM YYYY"
+    const formatDateStr = (date: Date): string => {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][date.getMonth()];
+        const year = date.getFullYear();
+        return `${day} ${month} ${year}`;
     };
 
     const safeToNumber = (value: number | string): number => {
@@ -233,15 +211,20 @@ const Dashboard: React.FC = () => {
             const products = (productsRes?.data || []) as unknown as Product[];
             const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            const today = new Date();
-            const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
+            // ✅ Get today's date as "DD MMM YYYY"
+            const todayStr = getTodayStr();
+            
+            // ✅ Simple string comparison for today's batches
             const todayBatches = batches.filter((batch: Batch) => {
                 if (!batch.batch_date) return false;
-                const batchDate = parseBatchDate(batch.batch_date);
-                if (!batchDate) return false;
-                return isSameDay(batchDate, todayDate);
+                return batch.batch_date === todayStr;
             }).length;
+
+            // ✅ Log for debugging
+            console.log('📊 Today string:', todayStr);
+            console.log('📊 Today batches count:', todayBatches);
+            console.log('📊 Total batches:', batches.length);
+            console.log('📊 Sample batch dates:', batches.slice(0, 3).map(b => b.batch_date));
 
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
@@ -276,38 +259,24 @@ const Dashboard: React.FC = () => {
             setRecentBatches(batches.slice(0, 10));
             setLowStockItems(lowStockItemsList);
 
-            // Prepare chart data - Last 7 days
-            const last7Days: Date[] = [];
+            // ✅ Prepare chart data - Last 7 days using string comparison
+            const last7Days: string[] = [];
             for (let i = 6; i >= 0; i -= 1) {
                 const date = new Date();
                 date.setDate(date.getDate() - i);
-                last7Days.push(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
+                last7Days.push(formatDateStr(date));
             }
 
-            const dailyBatches: DailyBatch[] = last7Days.map((date: Date) => {
+            const dailyBatches: DailyBatch[] = last7Days.map((dateStr: string) => {
                 const count = batches.filter((batch: Batch) => {
                     if (!batch.batch_date) return false;
-                    const batchDate = parseBatchDate(batch.batch_date);
-                    if (!batchDate) return false;
-                    return isSameDay(batchDate, date);
+                    return batch.batch_date === dateStr;
                 }).length;
-                
-                return { 
-                    date: date.toISOString().split('T')[0], 
-                    count 
-                };
+                return { date: dateStr, count };
             });
 
             setChartData({
-                labels: dailyBatches.map((d: DailyBatch) => {
-                    const [year, month, day] = d.date.split('-').map(Number);
-                    const date = new Date(year, month - 1, day);
-                    return date.toLocaleDateString('en-UG', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric'
-                    });
-                }),
+                labels: last7Days,
                 datasets: [
                     {
                         label: 'Batches Produced',
@@ -318,13 +287,13 @@ const Dashboard: React.FC = () => {
                 ]
             });
 
-            const dailyRevenue = last7Days.map((date: Date) => {
+            // ✅ Prepare revenue chart data
+            const dailyRevenue = last7Days.map((dateStr: string) => {
                 const dayOrders = orders.filter((order: Order) => {
                     if (!order.order_date) return false;
                     try {
                         const orderDate = new Date(order.order_date);
-                        const orderDay = new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate());
-                        return isSameDay(orderDay, date);
+                        return formatDateStr(orderDate) === dateStr;
                     } catch {
                         return false;
                     }
@@ -335,13 +304,7 @@ const Dashboard: React.FC = () => {
             });
 
             setRevenueChartData({
-                labels: last7Days.map((date: Date) => {
-                    return date.toLocaleDateString('en-UG', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric'
-                    });
-                }),
+                labels: last7Days,
                 datasets: [
                     {
                         label: 'Revenue (UGX)',
@@ -361,12 +324,11 @@ const Dashboard: React.FC = () => {
         }
     }, []);
 
-    // ✅ Fetch data on mount
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
-    // ✅ Option 4: Auto-refresh when page gets focus
+    // ✅ Auto-refresh when page gets focus
     useEffect(() => {
         const handleFocus = () => {
             console.log('🔄 Dashboard refreshed on focus');
@@ -374,15 +336,6 @@ const Dashboard: React.FC = () => {
         };
         window.addEventListener('focus', handleFocus);
         return () => window.removeEventListener('focus', handleFocus);
-    }, [fetchDashboardData]);
-
-    // ✅ Optional: Refresh every 30 seconds (optional)
-    useEffect(() => {
-        const interval = setInterval(() => {
-            fetchDashboardData();
-        }, 30000); // Refresh every 30 seconds
-        
-        return () => clearInterval(interval);
     }, [fetchDashboardData]);
 
     const handleRetry = (): void => {
