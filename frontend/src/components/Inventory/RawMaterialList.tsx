@@ -34,6 +34,7 @@ const RawMaterialList: React.FC = () => {
     const [suppliers, setSuppliers] = useState<Supplier[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
+    const [successMessage, setSuccessMessage] = useState<string>('');
     const [showForm, setShowForm] = useState<boolean>(false);
     const [editingMaterial, setEditingMaterial] = useState<RawMaterial | null>(null);
     const [formData, setFormData] = useState<FormData>({
@@ -46,7 +47,6 @@ const RawMaterialList: React.FC = () => {
         last_restocked: new Date().toISOString().split('T')[0]
     });
 
-    // ✅ Define fetchData with useCallback
     const fetchData = useCallback(async (): Promise<void> => {
         setLoading(true);
         setError('');
@@ -68,7 +68,6 @@ const RawMaterialList: React.FC = () => {
         }
     }, []);
 
-    // ✅ useEffect with cleanup
     useEffect(() => {
         let isMounted = true;
         const loadData = async () => {
@@ -82,6 +81,12 @@ const RawMaterialList: React.FC = () => {
         };
     }, [fetchData]);
 
+    useEffect(() => {
+        if (!successMessage) return;
+        const timer = setTimeout(() => setSuccessMessage(''), 5000);
+        return () => clearTimeout(timer);
+    }, [successMessage]);
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const value = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value;
         setFormData((prev) => ({
@@ -93,11 +98,14 @@ const RawMaterialList: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
         setLoading(true);
+        setError('');
         try {
             if (editingMaterial) {
                 await RawMaterialAPI.update(editingMaterial.material_id, formData);
+                setSuccessMessage('Material updated successfully');
             } else {
                 await RawMaterialAPI.create(formData);
+                setSuccessMessage('Material added successfully');
             }
             setShowForm(false);
             setEditingMaterial(null);
@@ -139,6 +147,7 @@ const RawMaterialList: React.FC = () => {
         if (!window.confirm('Are you sure you want to delete this material?')) return;
         try {
             await RawMaterialAPI.delete(id);
+            setSuccessMessage('Material deleted successfully');
             await fetchData();
         } catch (err: unknown) {
             const errorMessage = err && typeof err === 'object' && 'response' in err 
@@ -158,6 +167,7 @@ const RawMaterialList: React.FC = () => {
         }
         try {
             await RawMaterialAPI.updateStock(id, qty, action);
+            setSuccessMessage(`Stock ${action === 'add' ? 'added' : 'removed'} successfully`);
             await fetchData();
         } catch (err: unknown) {
             const errorMessage = err && typeof err === 'object' && 'response' in err 
@@ -179,6 +189,7 @@ const RawMaterialList: React.FC = () => {
             supplier_id: 0,
             last_restocked: new Date().toISOString().split('T')[0]
         });
+        setError('');
     };
 
     const getSupplierName = (supplierId: number): string => {
@@ -196,37 +207,34 @@ const RawMaterialList: React.FC = () => {
         supplierCount: suppliers.length
     }), [materials, suppliers]);
 
-    const openCreateForm = (): void => {
-        setEditingMaterial(null);
-        setShowForm(true);
-    };
-
     return (
         <div className="raw-material-list">
             <div className="page-header">
-                <div className="page-header-text">
-                    <h1>
+                <div className="header-left">
+                    <div className="header-icon">
                         <i className="bi bi-box-seam" aria-hidden="true"></i>
-                        Raw Materials
-                    </h1>
-                    <p>Manage stock inputs, supply levels, and inventory readiness from one place.</p>
+                    </div>
+                    <div className="header-text">
+                        <h1>Raw Materials</h1>
+                        <p className="header-subtitle">Manage stock inputs, supply levels, and inventory readiness</p>
+                    </div>
                 </div>
-                <div className="page-header-actions">
-                    <div className="page-header-stats">
+                <div className="header-actions">
+                    <div className="header-stats">
                         <span className="stat-pill">
                             <i className="bi bi-boxes" aria-hidden="true"></i>
-                            {summary.totalMaterials} materials
+                            {summary.totalMaterials}
                         </span>
                         <span className="stat-pill stat-pill-warning">
                             <i className="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                            {summary.lowStockMaterials} low stock
+                            {summary.lowStockMaterials} low
                         </span>
                         <span className="stat-pill">
                             <i className="bi bi-building" aria-hidden="true"></i>
-                            {summary.supplierCount} suppliers
+                            {summary.supplierCount}
                         </span>
                     </div>
-                    <button className="btn-primary" onClick={openCreateForm}>
+                    <button className="btn-primary" onClick={() => setShowForm(true)}>
                         <i className="bi bi-plus-circle" aria-hidden="true"></i>
                         Add Material
                     </button>
@@ -240,9 +248,16 @@ const RawMaterialList: React.FC = () => {
                 </div>
             )}
 
+            {successMessage && (
+                <div className="success-message">
+                    <i className="bi bi-check-circle" aria-hidden="true"></i>
+                    <span>{successMessage}</span>
+                </div>
+            )}
+
             {showForm && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
+                <div className="modal-overlay" onClick={handleCancel}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <div>
                                 <h2>
@@ -255,22 +270,32 @@ const RawMaterialList: React.FC = () => {
                                         : 'Create a raw material record that will appear in the inventory list.'}
                                 </p>
                             </div>
+                            <button className="modal-close" onClick={handleCancel} aria-label="Close form">
+                                <i className="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label><i className="bi bi-tag" aria-hidden="true"></i> Material Name *</label>
+                                <label htmlFor="material_name">
+                                    <i className="bi bi-tag" aria-hidden="true"></i> Material Name <span className="required">*</span>
+                                </label>
                                 <input
+                                    id="material_name"
                                     type="text"
                                     name="material_name"
                                     value={formData.material_name}
                                     onChange={handleInputChange}
+                                    placeholder="Enter material name"
                                     required
                                 />
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label><i className="bi bi-rulers" aria-hidden="true"></i> Unit *</label>
+                                    <label htmlFor="unit">
+                                        <i className="bi bi-rulers" aria-hidden="true"></i> Unit <span className="required">*</span>
+                                    </label>
                                     <input
+                                        id="unit"
                                         type="text"
                                         name="unit"
                                         value={formData.unit}
@@ -280,12 +305,16 @@ const RawMaterialList: React.FC = () => {
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label><i className="bi bi-cash-coin" aria-hidden="true"></i> Cost per Unit (UGX) *</label>
+                                    <label htmlFor="cost_per_unit_ugx">
+                                        <i className="bi bi-cash-coin" aria-hidden="true"></i> Cost per Unit (UGX) <span className="required">*</span>
+                                    </label>
                                     <input
+                                        id="cost_per_unit_ugx"
                                         type="number"
                                         name="cost_per_unit_ugx"
                                         value={formData.cost_per_unit_ugx}
                                         onChange={handleInputChange}
+                                        placeholder="Enter cost"
                                         step="100"
                                         required
                                     />
@@ -293,22 +322,30 @@ const RawMaterialList: React.FC = () => {
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label><i className="bi bi-boxes" aria-hidden="true"></i> Current Stock</label>
+                                    <label htmlFor="current_stock">
+                                        <i className="bi bi-boxes" aria-hidden="true"></i> Current Stock
+                                    </label>
                                     <input
+                                        id="current_stock"
                                         type="number"
                                         name="current_stock"
                                         value={formData.current_stock}
                                         onChange={handleInputChange}
+                                        placeholder="Enter current stock"
                                         step="0.01"
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label><i className="bi bi-exclamation-triangle" aria-hidden="true"></i> Minimum Stock *</label>
+                                    <label htmlFor="minimum_stock">
+                                        <i className="bi bi-exclamation-triangle" aria-hidden="true"></i> Minimum Stock <span className="required">*</span>
+                                    </label>
                                     <input
+                                        id="minimum_stock"
                                         type="number"
                                         name="minimum_stock"
                                         value={formData.minimum_stock}
                                         onChange={handleInputChange}
+                                        placeholder="Enter minimum stock level"
                                         step="0.01"
                                         required
                                     />
@@ -316,8 +353,11 @@ const RawMaterialList: React.FC = () => {
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label><i className="bi bi-building" aria-hidden="true"></i> Supplier</label>
+                                    <label htmlFor="supplier_id">
+                                        <i className="bi bi-building" aria-hidden="true"></i> Supplier
+                                    </label>
                                     <select
+                                        id="supplier_id"
                                         name="supplier_id"
                                         value={formData.supplier_id}
                                         onChange={handleInputChange}
@@ -331,8 +371,11 @@ const RawMaterialList: React.FC = () => {
                                     </select>
                                 </div>
                                 <div className="form-group">
-                                    <label><i className="bi bi-calendar-event" aria-hidden="true"></i> Last Restocked</label>
+                                    <label htmlFor="last_restocked">
+                                        <i className="bi bi-calendar-event" aria-hidden="true"></i> Last Restocked
+                                    </label>
                                     <input
+                                        id="last_restocked"
                                         type="date"
                                         name="last_restocked"
                                         value={formData.last_restocked}
@@ -341,11 +384,21 @@ const RawMaterialList: React.FC = () => {
                                 </div>
                             </div>
                             <div className="form-actions">
-                                <button type="submit" className="btn-primary" disabled={loading}>
-                                    {loading ? 'Saving...' : 'Save'}
-                                </button>
                                 <button type="button" className="btn-secondary" onClick={handleCancel}>
                                     Cancel
+                                </button>
+                                <button type="submit" className="btn-primary" disabled={loading}>
+                                    {loading ? (
+                                        <>
+                                            <span className="spinner-small"></span>
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="bi bi-check-circle" aria-hidden="true"></i>
+                                            {editingMaterial ? 'Update Material' : 'Add Material'}
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </form>
@@ -355,8 +408,14 @@ const RawMaterialList: React.FC = () => {
 
             {loading ? (
                 <div className="state-panel state-loading">
-                    <i className="bi bi-arrow-repeat spin" aria-hidden="true"></i>
+                    <div className="spinner"></div>
                     <p>Loading raw materials...</p>
+                </div>
+            ) : materials.length === 0 ? (
+                <div className="state-panel state-empty">
+                    <i className="bi bi-inbox" aria-hidden="true"></i>
+                    <p>No materials found</p>
+                    <span className="empty-subtext">Click "Add Material" to create your first raw material</span>
                 </div>
             ) : (
                 <div className="table-container">
@@ -366,41 +425,36 @@ const RawMaterialList: React.FC = () => {
                                 <th><i className="bi bi-tag" aria-hidden="true"></i> Material</th>
                                 <th><i className="bi bi-rulers" aria-hidden="true"></i> Unit</th>
                                 <th><i className="bi bi-cash-coin" aria-hidden="true"></i> Cost/Unit</th>
-                                <th><i className="bi bi-boxes" aria-hidden="true"></i> Current Stock</th>
+                                <th><i className="bi bi-boxes" aria-hidden="true"></i> Stock</th>
                                 <th><i className="bi bi-exclamation-triangle" aria-hidden="true"></i> Min Stock</th>
                                 <th><i className="bi bi-building" aria-hidden="true"></i> Supplier</th>
                                 <th>Status</th>
-                                <th>Actions</th>
+                                <th className="actions-header">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {materials.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="empty-state">
-                                        No materials found. Click Add Material to create one.
+                            {materials.map((material) => (
+                                <tr key={material.material_id} className={isLowStock(material) ? 'low-stock-row' : ''}>
+                                    <td><strong>{material.material_name}</strong></td>
+                                    <td>{material.unit}</td>
+                                    <td>UGX {material.cost_per_unit_ugx.toLocaleString()}</td>
+                                    <td>{material.current_stock}</td>
+                                    <td>{material.minimum_stock}</td>
+                                    <td>{material.supplier_id ? getSupplierName(material.supplier_id) : 'N/A'}</td>
+                                    <td>
+                                        {isLowStock(material) ? (
+                                            <span className="badge badge-danger">Low Stock</span>
+                                        ) : (
+                                            <span className="badge badge-success">In Stock</span>
+                                        )}
                                     </td>
-                                </tr>
-                            ) : (
-                                materials.map((material) => (
-                                    <tr key={material.material_id} className={isLowStock(material) ? 'low-stock-row' : ''}>
-                                        <td><strong>{material.material_name}</strong></td>
-                                        <td>{material.unit}</td>
-                                        <td>{material.cost_per_unit_ugx.toLocaleString()}</td>
-                                        <td>{material.current_stock}</td>
-                                        <td>{material.minimum_stock}</td>
-                                        <td>{material.supplier_id ? getSupplierName(material.supplier_id) : 'N/A'}</td>
-                                        <td>
-                                            {isLowStock(material) ? (
-                                                <span className="badge badge-danger">Low Stock</span>
-                                            ) : (
-                                                <span className="badge badge-success">In Stock</span>
-                                            )}
-                                        </td>
-                                        <td>
+                                    <td>
+                                        <div className="action-buttons">
                                             <button 
                                                 className="btn-sm btn-add"
                                                 onClick={() => handleStockUpdate(material.material_id, 'add')}
                                                 title="Add Stock"
+                                                aria-label="Add stock"
                                             >
                                                 <i className="bi bi-plus-lg" aria-hidden="true"></i>
                                             </button>
@@ -408,25 +462,30 @@ const RawMaterialList: React.FC = () => {
                                                 className="btn-sm btn-remove"
                                                 onClick={() => handleStockUpdate(material.material_id, 'subtract')}
                                                 title="Remove Stock"
+                                                aria-label="Remove stock"
                                             >
                                                 <i className="bi bi-dash-lg" aria-hidden="true"></i>
                                             </button>
                                             <button 
                                                 className="btn-sm btn-edit"
                                                 onClick={() => handleEdit(material)}
+                                                title="Edit Material"
+                                                aria-label="Edit material"
                                             >
                                                 <i className="bi bi-pencil-square" aria-hidden="true"></i>
                                             </button>
                                             <button 
                                                 className="btn-sm btn-delete"
                                                 onClick={() => handleDelete(material.material_id)}
+                                                title="Delete Material"
+                                                aria-label="Delete material"
                                             >
                                                 <i className="bi bi-trash" aria-hidden="true"></i>
                                             </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
