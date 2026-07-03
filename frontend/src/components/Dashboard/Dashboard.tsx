@@ -142,8 +142,9 @@ const Dashboard: React.FC = () => {
     const [lowStockItems, setLowStockItems] = useState<RawMaterial[]>([]);
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
+    const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
 
-    // ✅ SIMPLIFIED: Get today's date in "DD MMM YYYY" format
+    // ✅ Get today's date in "DD MMM YYYY" format
     const getTodayStr = (): string => {
         const today = new Date();
         const day = String(today.getDate()).padStart(2, '0');
@@ -152,7 +153,7 @@ const Dashboard: React.FC = () => {
         return `${day} ${month} ${year}`;
     };
 
-    // ✅ SIMPLIFIED: Format date to "DD MMM YYYY"
+    // ✅ Format date to "DD MMM YYYY"
     const formatDateStr = (date: Date): string => {
         const day = String(date.getDate()).padStart(2, '0');
         const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][date.getMonth()];
@@ -211,10 +212,9 @@ const Dashboard: React.FC = () => {
             const products = (productsRes?.data || []) as unknown as Product[];
             const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            // ✅ Get today's date as "DD MMM YYYY"
             const todayStr = getTodayStr();
             
-            // ✅ Simple string comparison for today's batches
+            // ✅ Count today's batches
             const todayBatches = batches.filter((batch: Batch) => {
                 if (!batch.batch_date) return false;
                 return batch.batch_date === todayStr;
@@ -224,7 +224,7 @@ const Dashboard: React.FC = () => {
             console.log('📊 Today string:', todayStr);
             console.log('📊 Today batches count:', todayBatches);
             console.log('📊 Total batches:', batches.length);
-            console.log('📊 Sample batch dates:', batches.slice(0, 3).map(b => b.batch_date));
+            console.log('📊 All batch dates:', batches.map(b => b.batch_date));
 
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
@@ -258,8 +258,9 @@ const Dashboard: React.FC = () => {
 
             setRecentBatches(batches.slice(0, 10));
             setLowStockItems(lowStockItemsList);
+            setLastRefresh(new Date());
 
-            // ✅ Prepare chart data - Last 7 days using string comparison
+            // Prepare chart data - Last 7 days
             const last7Days: string[] = [];
             for (let i = 6; i >= 0; i -= 1) {
                 const date = new Date();
@@ -287,7 +288,6 @@ const Dashboard: React.FC = () => {
                 ]
             });
 
-            // ✅ Prepare revenue chart data
             const dailyRevenue = last7Days.map((dateStr: string) => {
                 const dayOrders = orders.filter((order: Order) => {
                     if (!order.order_date) return false;
@@ -324,11 +324,12 @@ const Dashboard: React.FC = () => {
         }
     }, []);
 
+    // ✅ Fetch on mount
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
 
-    // ✅ Auto-refresh when page gets focus
+    // ✅ Auto-refresh on page focus
     useEffect(() => {
         const handleFocus = () => {
             console.log('🔄 Dashboard refreshed on focus');
@@ -339,6 +340,12 @@ const Dashboard: React.FC = () => {
     }, [fetchDashboardData]);
 
     const handleRetry = (): void => {
+        fetchDashboardData();
+    };
+
+    // ✅ Manual refresh function
+    const handleRefresh = (): void => {
+        console.log('🔄 Manual refresh triggered');
         fetchDashboardData();
     };
 
@@ -356,8 +363,24 @@ const Dashboard: React.FC = () => {
     return (
         <div className="dashboard">
             <div className="dashboard-header">
-                <h1>Dashboard</h1>
-                <p className="dashboard-welcome">Welcome to the CreamJoy Management System</p>
+                <div>
+                    <h1>Dashboard</h1>
+                    <p className="dashboard-welcome">Welcome to the CreamJoy Management System</p>
+                </div>
+                <div className="dashboard-actions">
+                    <span className="last-refresh">
+                        <i className="bi bi-clock" />
+                        Last updated: {lastRefresh.toLocaleTimeString()}
+                    </span>
+                    <button 
+                        className="btn-refresh" 
+                        onClick={handleRefresh}
+                        title="Refresh Dashboard"
+                    >
+                        <i className="bi bi-arrow-repeat" />
+                        Refresh
+                    </button>
+                </div>
             </div>
 
             {error && (

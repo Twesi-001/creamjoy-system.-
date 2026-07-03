@@ -543,3 +543,40 @@
         transition: none;
     }
 }
+.dashboard-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.last-refresh {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #8a8aaa;
+}
+
+.btn-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5f0;
+    color: #1d9e75;
+    border: 1px solid #1d9e75;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-refresh:hover {
+    background: #1d9e75;
+    color: white;
+}
+
+.btn-refresh i {
+    font-size: 0.9rem;
+}
