@@ -363,18 +363,21 @@ const Dashboard: React.FC = () => {
                     value={metrics.todayBatches}
                     icon="bi bi-box-seam"
                     color="primary"
+                    isCurrency={false}
                 />
                 <MetricCard
                     title="Pending Deliveries"
                     value={metrics.pendingDeliveries}
                     icon="bi bi-truck"
                     color="warning"
+                    isCurrency={false}
                 />
                 <MetricCard
                     title="Low Stock Alerts"
                     value={metrics.lowStock}
                     icon="bi bi-exclamation-triangle"
                     color="danger"
+                    isCurrency={false}
                 />
                 <MetricCard
                     title="Total Revenue"
