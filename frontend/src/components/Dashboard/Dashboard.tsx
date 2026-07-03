@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -28,6 +26,7 @@ import {
 import MetricCard from './MetricCard';
 import './Dashboard.css';
 
+// Register ChartJS components
 ChartJS.register(
     CategoryScale,
     LinearScale,
@@ -145,12 +144,10 @@ const Dashboard: React.FC = () => {
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
 
-
-    // ✅ Helper to parse date string like "03 Jul 2026" to Date object
+    // Helper to parse date string like "03 Jul 2026" to Date object
     const parseBatchDate = (dateStr: string): Date | null => {
         if (!dateStr) return null;
         try {
-            // Try parsing "03 Jul 2026" format
             const parts = dateStr.split(' ');
             if (parts.length === 3) {
                 const day = parseInt(parts[0]);
@@ -166,7 +163,6 @@ const Dashboard: React.FC = () => {
                     return new Date(year, month, day);
                 }
             }
-            // Fallback to standard parsing
             const date = new Date(dateStr);
             if (!isNaN(date.getTime())) {
                 return date;
@@ -177,7 +173,6 @@ const Dashboard: React.FC = () => {
         }
     };
 
-    // ✅ Helper to check if two dates are the same day
     const isSameDay = (date1: Date, date2: Date): boolean => {
         return date1.getFullYear() === date2.getFullYear() &&
                date1.getMonth() === date2.getMonth() &&
@@ -192,6 +187,18 @@ const Dashboard: React.FC = () => {
         }
         return 0;
     };
+
+    const getStatusBadgeClass = useCallback((status: string): string => {
+        const statusMap: Record<string, string> = {
+            completed: 'badge-success',
+            pending: 'badge-warning',
+            in_progress: 'badge-info',
+            cancelled: 'badge-danger',
+            delivered: 'badge-success',
+            failed: 'badge-danger'
+        };
+        return statusMap[status?.toLowerCase()] || 'badge-secondary';
+    }, []);
 
     const fetchDashboardData = useCallback(async (): Promise<void> => {
         setLoading(true);
@@ -223,23 +230,15 @@ const Dashboard: React.FC = () => {
             const products = (productsRes?.data || []) as unknown as Product[];
             const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            // ✅ Get today's date (without time)
             const today = new Date();
             const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-            // ✅ Count today's batches using the custom parser
             const todayBatches = batches.filter((batch: Batch) => {
                 if (!batch.batch_date) return false;
                 const batchDate = parseBatchDate(batch.batch_date);
                 if (!batchDate) return false;
                 return isSameDay(batchDate, todayDate);
             }).length;
-
-            console.log('📊 Today\'s date:', todayDate.toDateString());
-            console.log('📊 Sample batch date:', batches[0]?.batch_date);
-            console.log('📊 Parsed batch date:', batches[0] ? parseBatchDate(batches[0].batch_date)?.toDateString() : 'N/A');
-            console.log('📊 Today\'s batches:', todayBatches);
-            console.log('📊 Total batches:', batches.length);
 
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
@@ -274,7 +273,7 @@ const Dashboard: React.FC = () => {
             setRecentBatches(batches.slice(0, 10));
             setLowStockItems(lowStockItemsList);
 
-            // ✅ Prepare chart data for last 7 days
+            // Prepare chart data - Last 7 days
             const last7Days: Date[] = [];
             for (let i = 6; i >= 0; i -= 1) {
                 const date = new Date();
@@ -316,13 +315,13 @@ const Dashboard: React.FC = () => {
                 ]
             });
 
-            // ✅ Prepare revenue chart data
             const dailyRevenue = last7Days.map((date: Date) => {
                 const dayOrders = orders.filter((order: Order) => {
                     if (!order.order_date) return false;
                     try {
                         const orderDate = new Date(order.order_date);
-                        return isSameDay(new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate()), date);
+                        const orderDay = new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate());
+                        return isSameDay(orderDay, date);
                     } catch {
                         return false;
                     }
@@ -376,10 +375,6 @@ const Dashboard: React.FC = () => {
                 </div>
             </div>
         );
-    }
-
-    function getStatusBadgeClass(_status: string) {
-        throw new Error('Function not implemented.');
     }
 
     return (
@@ -449,6 +444,7 @@ const Dashboard: React.FC = () => {
                             data={chartData}
                             options={{
                                 responsive: true,
+                                maintainAspectRatio: true,
                                 plugins: {
                                     legend: {
                                         display: false
@@ -478,6 +474,7 @@ const Dashboard: React.FC = () => {
                             data={revenueChartData}
                             options={{
                                 responsive: true,
+                                maintainAspectRatio: true,
                                 plugins: {
                                     legend: {
                                         display: false
