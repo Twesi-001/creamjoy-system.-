@@ -2,16 +2,15 @@ from flask import request, jsonify
 from app.routes import api_bp
 from app.routes.auth import token_required
 from app.database import execute_query, execute_insert, execute_update
-from app.utils import format_uganda_date_short, format_uganda_date_time
+from app.utils import format_uganda_date_short, format_uganda_date_time, format_uganda_full_datetime
 import traceback
 from datetime import datetime
-import pytz
 
 
 @api_bp.route('/batches', methods=['GET'])
 @token_required
 def get_batches():
-    """Get all batches with formatted Uganda dates"""
+    """Get all batches with formatted Uganda dates and times"""
     try:
         batches = execute_query("""
             SELECT 
@@ -33,15 +32,15 @@ def get_batches():
         
         # Format dates for Uganda time
         for batch in batches:
-            # Format batch date
+            # Batch date - show only date
             if batch.get('batch_date'):
                 batch['batch_date'] = format_uganda_date_short(batch['batch_date'])
             
-            # Format expiry date
+            # Expiry date - show only date
             if batch.get('expiry_date'):
                 batch['expiry_date'] = format_uganda_date_short(batch['expiry_date'])
             
-            # Format created at
+            # Created at - show date and time in Uganda timezone
             if batch.get('created_at'):
                 batch['created_at'] = format_uganda_date_time(batch['created_at'])
             
@@ -71,7 +70,7 @@ def get_batches():
 @api_bp.route('/batches/<int:batch_id>', methods=['GET'])
 @token_required
 def get_batch(batch_id):
-    """Get a specific batch with Uganda formatted dates"""
+    """Get a specific batch with formatted Uganda dates and times"""
     try:
         batch = execute_query("""
             SELECT 
@@ -127,5 +126,5 @@ def get_batch(batch_id):
         return jsonify({'error': str(e)}), 500
 
 
-# Keep other routes (create_batch, update_batch_status) unchanged
+# Keep the other routes (create_batch, update_batch_status) unchanged
 # ... rest of the file remains the same
