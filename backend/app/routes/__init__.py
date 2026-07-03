@@ -2,6 +2,7 @@ from flask import Blueprint
 
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
+# Import all route modules
 from . import auth
 from . import batches
 from . import products
@@ -18,4 +19,4 @@ from . import test
 from . import flavours
 from . import pack_sizes
 
-print("✅ All routes registered!")
+print("All routes registered!")
