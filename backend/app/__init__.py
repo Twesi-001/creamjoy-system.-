@@ -14,7 +14,7 @@ def create_app():
     
     # Print for debugging
     print("=" * 60)
-    print("🔍 APP INITIALIZED:")
+    print("APP INITIALIZED:")
     print(f"   DATABASE_URL in app.config: {app.config.get('DATABASE_URL')}")
     print("=" * 60)
     

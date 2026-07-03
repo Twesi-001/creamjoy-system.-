@@ -21,7 +21,7 @@ def test_db_route():
                 'message': 'Database connection failed'
             }), 500
     except Exception as e:
-        print(f"❌ Error in test-db: {str(e)}")
+        print(f"Error in test-db: {str(e)}")
         print(traceback.format_exc())
         return jsonify({
             'status': 'error',
@@ -56,7 +56,7 @@ def test_customers_route():
             'customers': customers
         }), 200
     except Exception as e:
-        print(f"❌ Error in test-customers: {str(e)}")
+        print(f"Error in test-customers: {str(e)}")
         print(traceback.format_exc())
         return jsonify({
             'status': 'error',
@@ -90,7 +90,7 @@ def test_create_route():
             'customer_id': customer_id
         }), 201
     except Exception as e:
-        print(f"❌ Error in test-create: {str(e)}")
+        print(f"Error in test-create: {str(e)}")
         print(traceback.format_exc())
         return jsonify({
             'status': 'error',

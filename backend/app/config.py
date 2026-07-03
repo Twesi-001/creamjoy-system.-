@@ -22,9 +22,9 @@ class Config:
     DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
     ENV = os.getenv('ENV', 'development')
     
-    # Print for debugging
+    # Print for debugging (no emojis)
     print("=" * 60)
-    print("📝 CONFIG LOADED:")
+    print("CONFIG LOADED:")
     print(f"   DATABASE_URL: {'SET' if DATABASE_URL else 'NOT SET'}")
     print(f"   MYSQL_HOST: {MYSQL_HOST}")
     print("=" * 60)

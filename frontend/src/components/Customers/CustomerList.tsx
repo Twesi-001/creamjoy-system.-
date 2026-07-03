@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useMemo, useState } from 'react';
 import { CustomerAPI } from '../../api/api';
 import './CustomerList.css';
@@ -119,6 +120,12 @@ const CustomerList: React.FC = () => {
         }
     };
 
+    const handleCancel = (): void => {
+        setShowForm(false);
+        setFormData(initialFormData);
+        setError('');
+    };
+
     return (
         <div className="customer-list">
             <div className="page-header">
@@ -135,9 +142,9 @@ const CustomerList: React.FC = () => {
                     <span className="customer-count">
                         {customers.length} {customers.length === 1 ? 'customer' : 'customers'}
                     </span>
-                    <button className="btn-primary" onClick={() => setShowForm((prev) => !prev)}>
-                        <i className={`bi ${showForm ? 'bi-x-circle' : 'bi-plus-circle'}`} aria-hidden="true"></i>
-                        {showForm ? 'Close Form' : 'Add Customer'}
+                    <button className="btn-primary" onClick={() => setShowForm(true)}>
+                        <i className="bi bi-plus-circle" aria-hidden="true"></i>
+                        Add Customer
                     </button>
                 </div>
             </div>
@@ -155,50 +162,6 @@ const CustomerList: React.FC = () => {
                 </div>
             </div>
 
-            {showForm && (
-                <div className="form-card">
-                    <div className="form-card-header">
-                        <div>
-                            <h2>Add Customer</h2>
-                            <p>Enter the customer details you want to use in orders and deliveries.</p>
-                        </div>
-                    </div>
-
-                    <form className="customer-form" onSubmit={handleSubmit}>
-                        <div className="form-grid">
-                            <div className="form-group">
-                                <label htmlFor="name">Customer Name</label>
-                                <input id="name" name="name" value={formData.name} onChange={handleInputChange} placeholder="Enter customer name" required />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="phone">Phone</label>
-                                <input id="phone" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="Enter phone number" />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="location">Location</label>
-                                <input id="location" name="location" value={formData.location} onChange={handleInputChange} placeholder="Enter location" />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="customer_type">Customer Type</label>
-                                <input id="customer_type" name="customer_type" value={formData.customer_type} onChange={handleInputChange} placeholder="Retail, Wholesale, etc." />
-                            </div>
-                        </div>
-                        <div className="form-group full-width">
-                            <label htmlFor="notes">Notes</label>
-                            <textarea id="notes" name="notes" value={formData.notes} onChange={handleInputChange} placeholder="Optional notes" rows={3} />
-                        </div>
-                        <div className="form-actions">
-                            <button type="button" className="btn-secondary" onClick={() => setShowForm(false)}>
-                                Cancel
-                            </button>
-                            <button type="submit" className="btn-primary" disabled={saving}>
-                                {saving ? 'Saving...' : 'Save Customer'}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            )}
-
             {successMessage && (
                 <div className="success-message">
                     <i className="bi bi-check-circle" aria-hidden="true"></i>
@@ -208,7 +171,7 @@ const CustomerList: React.FC = () => {
 
             {loading && (
                 <div className="state-panel">
-                    <i className="bi bi-arrow-repeat spin" aria-hidden="true"></i>
+                    <div className="spinner"></div>
                     <p>Loading customers...</p>
                 </div>
             )}
@@ -264,6 +227,98 @@ const CustomerList: React.FC = () => {
                             ))}
                         </tbody>
                     </table>
+                </div>
+            )}
+
+            {/* Modal Overlay */}
+            {showForm && (
+                <div className="modal-overlay" onClick={handleCancel}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <div>
+                                <h2>Add New Customer</h2>
+                                <p>Enter the customer details to create a new record.</p>
+                            </div>
+                            <button className="modal-close" onClick={handleCancel} aria-label="Close form">
+                                <i className="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <form className="customer-form" onSubmit={handleSubmit}>
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label htmlFor="name">Customer Name *</label>
+                                    <input 
+                                        id="name" 
+                                        name="name" 
+                                        value={formData.name} 
+                                        onChange={handleInputChange} 
+                                        placeholder="Enter customer name" 
+                                        required 
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="phone">Phone</label>
+                                    <input 
+                                        id="phone" 
+                                        name="phone" 
+                                        value={formData.phone} 
+                                        onChange={handleInputChange} 
+                                        placeholder="Enter phone number" 
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="location">Location</label>
+                                    <input 
+                                        id="location" 
+                                        name="location" 
+                                        value={formData.location} 
+                                        onChange={handleInputChange} 
+                                        placeholder="Enter location" 
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="customer_type">Customer Type</label>
+                                    <input 
+                                        id="customer_type" 
+                                        name="customer_type" 
+                                        value={formData.customer_type} 
+                                        onChange={handleInputChange} 
+                                        placeholder="Retail, Wholesale, etc." 
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group full-width">
+                                <label htmlFor="notes">Notes</label>
+                                <textarea 
+                                    id="notes" 
+                                    name="notes" 
+                                    value={formData.notes} 
+                                    onChange={handleInputChange} 
+                                    placeholder="Optional notes" 
+                                    rows={3} 
+                                />
+                            </div>
+                            <div className="form-actions">
+                                <button type="button" className="btn-secondary" onClick={handleCancel}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn-primary" disabled={saving}>
+                                    {saving ? (
+                                        <>
+                                            <span className="spinner-small"></span>
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="bi bi-check-circle" aria-hidden="true"></i>
+                                            Save Customer
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
         </div>

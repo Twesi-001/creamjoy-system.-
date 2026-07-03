@@ -13,7 +13,7 @@ def _get_connection():
     
     # If DATABASE_URL exists, use it (Aiven cloud)
     if database_url:
-        print(f"📡 Using DATABASE_URL for connection")
+        print("Using DATABASE_URL for connection")
         parsed_url = urlparse(database_url)
         
         if parsed_url.scheme not in ('mysql', 'mysql+mysqldb', 'mysqlclient'):
@@ -36,18 +36,18 @@ def _get_connection():
         ssl_mode = query_options.get('ssl-mode', [''])[0]
         if ssl_mode and ssl_mode.upper() == 'REQUIRED':
             connection_options['ssl'] = {'ssl_mode': 'REQUIRED'}
-            print("🔒 SSL mode: REQUIRED")
+            print("SSL mode: REQUIRED")
         
-        print(f"🔌 Connecting to Aiven: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
+        print(f"Connecting to Aiven: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
         
         try:
             return pymysql.connect(**connection_options)
         except Exception as e:
-            print(f"❌ Failed to connect to Aiven: {str(e)}")
+            print(f"Failed to connect to Aiven: {str(e)}")
             raise
     
     # Fallback to individual MySQL config (local development)
-    print(f"📡 Using individual MySQL config for local connection")
+    print("Using individual MySQL config for local connection")
     connection_options = {
         'host': current_app.config.get('MYSQL_HOST', 'localhost'),
         'user': current_app.config.get('MYSQL_USER', 'root'),
@@ -59,12 +59,12 @@ def _get_connection():
         'connect_timeout': 30,
     }
     
-    print(f"🔌 Connecting to local MySQL: {connection_options['host']}:{connection_options['port']}/{connection_options['database']}")
+    print(f"Connecting to local MySQL: {connection_options['host']}:{connection_options['port']}/{connection_options['database']}")
     
     try:
         return pymysql.connect(**connection_options)
     except Exception as e:
-        print(f"❌ Failed to connect to local MySQL: {str(e)}")
+        print(f"Failed to connect to local MySQL: {str(e)}")
         raise
 
 
@@ -79,7 +79,7 @@ def execute_query(query, params=None):
         results = cursor.fetchall()
         return results
     except Exception as e:
-        print(f"❌ Error executing query: {str(e)}")
+        print(f"Error executing query: {str(e)}")
         print(traceback.format_exc())
         raise
     finally:
@@ -99,12 +99,12 @@ def execute_insert(query, params=None):
         cursor.execute(query, params or ())
         connection.commit()
         last_id = cursor.lastrowid
-        print(f"✅ Insert successful, lastrowid: {last_id}")
+        print(f"Insert successful, lastrowid: {last_id}")
         return last_id
     except Exception as e:
         if connection:
             connection.rollback()
-        print(f"❌ Error executing insert: {str(e)}")
+        print(f"Error executing insert: {str(e)}")
         print(traceback.format_exc())
         raise
     finally:
@@ -123,12 +123,12 @@ def execute_update(query, params=None):
         cursor = connection.cursor(DictCursor)
         rows_affected = cursor.execute(query, params or ())
         connection.commit()
-        print(f"✅ Update successful, {rows_affected} rows affected")
+        print(f"Update successful, {rows_affected} rows affected")
         return rows_affected
     except Exception as e:
         if connection:
             connection.rollback()
-        print(f"❌ Error executing update: {str(e)}")
+        print(f"Error executing update: {str(e)}")
         print(traceback.format_exc())
         raise
     finally:
@@ -147,12 +147,12 @@ def test_connection():
         result = cursor.fetchone()
         cursor.close()
         connection.close()
-        print(f"✅ Database connection successful!")
+        print("Database connection successful!")
         print(f"   MySQL Version: {result[1]}")
         print(f"   Database: {result[2]}")
         print(f"   User: {result[3]}")
         return True
     except Exception as e:
-        print(f"❌ Database connection failed: {str(e)}")
+        print(f"Database connection failed: {str(e)}")
         print(traceback.format_exc())
         return False
