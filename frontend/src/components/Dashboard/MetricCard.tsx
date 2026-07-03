@@ -9,6 +9,12 @@ interface MetricCardProps {
     /** Optional icon to display where the title normally appears */
     titleIcon?: string;
     color?: 'primary' | 'warning' | 'danger' | 'info' | 'success' | 'secondary';
+    /** Optional subtitle or additional info */
+    subtitle?: string;
+    /** Optional trend indicator (up/down) */
+    trend?: 'up' | 'down' | 'neutral';
+    /** Optional trend value */
+    trendValue?: string;
 }
 
 const MetricCard: React.FC<MetricCardProps> = ({
@@ -16,19 +22,38 @@ const MetricCard: React.FC<MetricCardProps> = ({
     value,
     icon,
     titleIcon,
-    color = 'primary'
+    color = 'primary',
+    subtitle,
+    trend,
+    trendValue
 }) => {
+    // Ensure value is properly formatted if it's a number
+    const displayValue = typeof value === 'number' 
+        ? value.toLocaleString() 
+        : value;
+
     return (
         <div className={`metric-card metric-${color}`}>
-            <div className="metric-icon">
-                <i className={icon} aria-hidden="true"></i>
+            <div className="metric-icon-wrapper">
+                <div className="metric-icon">
+                    <i className={icon} aria-hidden="true"></i>
+                </div>
             </div>
             <div className="metric-content">
-                <span className="metric-value">{value}</span>
+                <div className="metric-value-wrapper">
+                    <span className="metric-value">{displayValue}</span>
+                    {trend && (
+                        <span className={`metric-trend metric-trend-${trend}`}>
+                            <i className={`bi bi-arrow-${trend === 'up' ? 'up' : trend === 'down' ? 'down' : 'right'}`} />
+                            {trendValue}
+                        </span>
+                    )}
+                </div>
                 <span className="metric-title">
                     {titleIcon && <i className={`metric-title-icon ${titleIcon}`} aria-hidden="true"></i>}
                     <span className="metric-title-text">{title}</span>
                 </span>
+                {subtitle && <span className="metric-subtitle">{subtitle}</span>}
             </div>
         </div>
     );
