@@ -56,7 +56,7 @@ interface Order {
     order_date: string;
     status: string;
     customer_id: number;
-    total_amount: number | string;  // Allow string to handle API response
+    total_amount: number | string;
 }
 
 interface Delivery {
@@ -67,7 +67,7 @@ interface Delivery {
 }
 
 interface CreditSummary {
-    total_outstanding: number;
+    total_outstanding: number | string;
 }
 
 interface CustomerData {
@@ -183,7 +183,7 @@ const Dashboard: React.FC = () => {
         return statusMap[status?.toLowerCase()] || 'badge-secondary';
     }, []);
 
-    // Helper to safely convert order total to number
+    // Helper to safely convert to number
     const safeToNumber = (value: number | string): number => {
         if (typeof value === 'number') return value;
         if (typeof value === 'string') {
@@ -248,16 +248,19 @@ const Dashboard: React.FC = () => {
             const totalCustomers = customers.length;
             const totalProducts = products.length;
             
-            // ✅ FIX: Safely calculate total revenue
+            // Safely calculate total revenue
             const totalRevenue = orders.reduce((sum: number, order: Order) => {
                 return sum + safeToNumber(order.total_amount);
             }, 0);
+
+            // ✅ FIX: Safely calculate credit outstanding
+            const creditOutstanding = safeToNumber(credit.total_outstanding);
 
             setMetrics({
                 todayBatches,
                 pendingDeliveries,
                 lowStock,
-                creditOutstanding: credit.total_outstanding || 0,
+                creditOutstanding,
                 totalOrders,
                 totalCustomers,
                 totalProducts,
