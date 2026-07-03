@@ -10,6 +10,8 @@ const api: AxiosInstance = axios.create({
 });
 
 // ============ TYPE DEFINITIONS ============
+
+// User related types
 interface User {
     staff_id: number;
     name: string;
@@ -28,8 +30,10 @@ interface LoginResponse {
 interface ApiResponse<T = unknown> {
     data: T;
     message?: string;
+    error?: string;
 }
 
+// Product related types
 export interface ProductData {
     product_id: number;
     flavour_id: number;
@@ -59,12 +63,32 @@ export interface ProductUpdateData {
     unit_price: number;
 }
 
-interface BatchData {
+// Batch related types
+export interface BatchProduct {
+    product_id: number;
+    quantity: number;
+    flavour_name: string;
+    size_name: string;
+}
+
+export interface BatchData {
+    batch_id?: number;
     batch_number: string;
     batch_date: string;
+    total_units?: number;
     supervisor_id?: number;
-    products?: Array<{ product_id: number; quantity: number }>;
+    supervisor_name?: string | null;
+    products?: BatchProduct[];
     notes?: string;
+    status?: string;
+    created_at?: string;
+    expiry_date?: string;
+}
+
+// Order related types
+export interface OrderLine {
+    product_id: number;
+    quantity: number;
 }
 
 export interface OrderData {
@@ -76,7 +100,7 @@ export interface OrderData {
     total_amount?: number | string;
     payment_method: 'cash' | 'mobile_money' | 'credit';
     payment_status?: 'paid' | 'partial' | 'pending' | string;
-    order_lines?: Array<{ product_id: number; quantity: number }>;
+    order_lines?: OrderLine[];
 }
 
 export interface OrderCreateData {
@@ -84,9 +108,10 @@ export interface OrderCreateData {
     order_date: string;
     delivery_date?: string;
     payment_method: 'cash' | 'mobile_money' | 'credit';
-    order_lines?: Array<{ product_id: number; quantity: number }>;
+    order_lines?: OrderLine[];
 }
 
+// Raw Material types
 interface RawMaterialData {
     material_name: string;
     unit: string;
@@ -97,6 +122,7 @@ interface RawMaterialData {
     last_restocked?: string;
 }
 
+// Supplier types
 interface SupplierData {
     supplier_name: string;
     contact_person?: string;
@@ -106,6 +132,7 @@ interface SupplierData {
     notes?: string;
 }
 
+// Admin types
 interface AdminUserData {
     name: string;
     email: string;
@@ -115,6 +142,7 @@ interface AdminUserData {
     status?: 'active' | 'suspended' | 'inactive';
 }
 
+// Expenditure types
 interface ExpenditureData {
     category: string;
     description?: string;
@@ -131,6 +159,7 @@ interface StockUpdateData {
     action: 'add' | 'subtract';
 }
 
+// System Stats
 interface SystemStats {
     users: number;
     active_users: number;
@@ -145,6 +174,7 @@ interface SystemStats {
     pending_orders: number;
 }
 
+// Credit types
 export interface CreditData {
     credit_id: number;
     customer_name: string;
@@ -154,6 +184,7 @@ export interface CreditData {
     status: string;
 }
 
+// Delivery types
 export interface DeliveryData {
     delivery_id: number;
     customer_name: string;
@@ -162,6 +193,7 @@ export interface DeliveryData {
     status: 'pending' | 'dispatched' | 'delivered';
 }
 
+// Password types
 interface PasswordStatus {
     staff_id: number;
     name: string;
@@ -169,6 +201,25 @@ interface PasswordStatus {
     role: string;
     password_status: 'Set' | 'Not Set';
     last_password_change: string | null;
+}
+
+// Customer types
+export interface CustomerData {
+    customer_id: number;
+    name: string;
+    location?: string | null;
+    phone?: string | null;
+    customer_type: string;
+    notes?: string;
+    created_at?: string;
+}
+
+export interface CustomerCreateData {
+    name: string;
+    location?: string;
+    phone?: string;
+    customer_type?: string;
+    notes?: string;
 }
 
 // ============ API INTERCEPTORS ============
@@ -186,17 +237,14 @@ api.interceptors.request.use(
 api.interceptors.response.use(
     (response) => response,
     (error: AxiosError) => {
-        // ✅ Don't redirect to login for auth endpoints
         const isAuthEndpoint = error.config?.url?.includes('/auth/');
         
-        // Only redirect if it's a 401 and NOT an auth endpoint
         if (error.response?.status === 401 && !isAuthEndpoint) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             window.location.href = '/login';
         }
         
-        // ✅ For auth endpoints, just reject the promise so the component can handle it
         return Promise.reject(error);
     }
 );
@@ -211,7 +259,6 @@ export const AuthAPI = {
         api.post('/auth/register', data),
     me: (): Promise<{ data: User }> =>
         api.get('/auth/me'),
-    // ✅ ADD CHANGE PASSWORD
     changePassword: (data: { current_password: string; new_password: string; confirm_password: string }): Promise<{ data: ApiResponse }> =>
         api.post('/auth/change-password', data),
 };
@@ -222,7 +269,7 @@ export const BatchAPI = {
         api.get('/batches'),
     getOne: (id: number): Promise<{ data: BatchData }> =>
         api.get(`/batches/${id}`),
-    create: (data: BatchData): Promise<{ data: ApiResponse }> =>
+    create: (data: Partial<BatchData>): Promise<{ data: ApiResponse<BatchData> }> =>
         api.post('/batches', data),
     updateStatus: (id: number, status: string): Promise<{ data: ApiResponse }> =>
         api.put(`/batches/${id}/status`, { status }),
@@ -288,19 +335,23 @@ export const InventoryAPI = {
 
 // ============ CUSTOMER API ============
 export const CustomerAPI = {
-    getAll: (): Promise<{ data: unknown[] }> =>
+    getAll: (): Promise<{ data: CustomerData[] }> =>
         api.get('/customers'),
-    getOne: (id: number): Promise<{ data: unknown }> =>
+    getOne: (id: number): Promise<{ data: CustomerData }> =>
         api.get(`/customers/${id}`),
-    create: (data: { name: string; location?: string; phone?: string; customer_type?: string; notes?: string }): Promise<{ data: ApiResponse }> =>
+    create: (data: CustomerCreateData): Promise<{ data: ApiResponse<CustomerData> }> =>
         api.post('/customers', data),
+    update: (id: number, data: CustomerCreateData): Promise<{ data: ApiResponse<CustomerData> }> =>
+        api.put(`/customers/${id}`, data),
+    delete: (id: number): Promise<{ data: ApiResponse }> =>
+        api.delete(`/customers/${id}`),
 };
 
 // ============ EXPENDITURE API ============
 export const ExpenditureAPI = {
     create: (data: ExpenditureData): Promise<{ data: ApiResponse }> =>
         api.post('/expenditures', data),
-    getSummary: (): Promise<{ data: unknown }> =>
+    getSummary: (): Promise<{ data: { total: number; count: number } }> =>
         api.get('/expenditures/summary'),
 };
 
@@ -314,9 +365,9 @@ export const CreditAPI = {
 
 // ============ SUPPLIER API ============
 export const SupplierAPI = {
-    getAll: (): Promise<{ data: unknown[] }> =>
+    getAll: (): Promise<{ data: SupplierData[] }> =>
         api.get('/suppliers'),
-    getOne: (id: number): Promise<{ data: unknown }> =>
+    getOne: (id: number): Promise<{ data: SupplierData }> =>
         api.get(`/suppliers/${id}`),
     create: (data: SupplierData): Promise<{ data: ApiResponse }> =>
         api.post('/suppliers', data),
@@ -328,9 +379,9 @@ export const SupplierAPI = {
 
 // ============ RAW MATERIAL API ============
 export const RawMaterialAPI = {
-    getAll: (): Promise<{ data: unknown[] }> =>
+    getAll: (): Promise<{ data: RawMaterialData[] }> =>
         api.get('/raw-materials'),
-    getOne: (id: number): Promise<{ data: unknown }> =>
+    getOne: (id: number): Promise<{ data: RawMaterialData }> =>
         api.get(`/raw-materials/${id}`),
     create: (data: RawMaterialData): Promise<{ data: ApiResponse }> =>
         api.post('/raw-materials', data),
@@ -340,7 +391,7 @@ export const RawMaterialAPI = {
         api.delete(`/raw-materials/${id}`),
     updateStock: (id: number, quantity: number, action: 'add' | 'subtract'): Promise<{ data: ApiResponse }> =>
         api.put(`/raw-materials/${id}/stock`, { quantity, action } as StockUpdateData),
-    getLowStock: (): Promise<{ data: unknown[] }> =>
+    getLowStock: (): Promise<{ data: RawMaterialData[] }> =>
         api.get('/raw-materials/low-stock'),
 };
 
@@ -362,7 +413,6 @@ export const AdminAPI = {
         api.put(`/admin/users/${id}/activate`),
     getStats: (): Promise<{ data: SystemStats }> =>
         api.get('/admin/stats'),
-    // ✅ ADD PASSWORD MANAGEMENT
     resetPassword: (userId: number, newPassword: string): Promise<{ data: ApiResponse }> =>
         api.post(`/admin/users/${userId}/reset-password`, { new_password: newPassword }),
     getPasswordStatus: (userId: number): Promise<{ data: PasswordStatus }> =>

@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react-hooks/immutability */
-import React, { useState, useEffect } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BatchAPI, ProductAPI } from '../../api/api';
 import './BatchForm.css';
@@ -25,6 +25,21 @@ interface BatchFormData {
     products: ProductEntry[];
 }
 
+interface ApiError {
+    response?: {
+        data?: {
+            error?: string;
+        };
+    };
+}
+
+interface BatchProduct {
+    product_id: number;
+    quantity: number;
+    flavour_name: string;
+    size_name: string;
+}
+
 const SUPERVISORS = [
     { id: 1, name: 'Jack' },
     { id: 2, name: 'Namuyanja' },
@@ -35,9 +50,9 @@ const SUPERVISORS = [
 
 const BatchForm: React.FC = () => {
     const navigate = useNavigate();
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState<boolean>(false);
     const [products, setProducts] = useState<Product[]>([]);
-    const [formError, setFormError] = useState('');
+    const [formError, setFormError] = useState<string>('');
     const [formData, setFormData] = useState<BatchFormData>({
         batch_number: '',
         batch_date: new Date().toISOString().split('T')[0],
@@ -47,20 +62,20 @@ const BatchForm: React.FC = () => {
         products: []
     });
 
-    useEffect(() => {
-        fetchProducts();
-    }, []);
-
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async (): Promise<void> => {
         try {
             const response = await ProductAPI.getAll();
             setProducts((response.data || []) as Product[]);
         } catch (error) {
             console.error('Error fetching products:', error);
         }
-    };
+    }, []);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    useEffect(() => {
+        fetchProducts();
+    }, [fetchProducts]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>): void => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
@@ -68,7 +83,7 @@ const BatchForm: React.FC = () => {
         }));
     };
 
-    const handleProductChange = (index: number, field: keyof ProductEntry, value: string) => {
+    const handleProductChange = (index: number, field: keyof ProductEntry, value: string): void => {
         const updatedProducts = [...formData.products];
         updatedProducts[index] = {
             ...updatedProducts[index],
@@ -80,14 +95,14 @@ const BatchForm: React.FC = () => {
         });
     };
 
-    const addProductRow = () => {
+    const addProductRow = (): void => {
         setFormData({
             ...formData,
             products: [...formData.products, { product_id: 0, quantity: 0 }]
         });
     };
 
-    const removeProductRow = (index: number) => {
+    const removeProductRow = (index: number): void => {
         const updatedProducts = formData.products.filter((_, i) => i !== index);
         setFormData({
             ...formData,
@@ -95,7 +110,7 @@ const BatchForm: React.FC = () => {
         });
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
         setFormError('');
 
@@ -105,19 +120,39 @@ const BatchForm: React.FC = () => {
             return;
         }
 
+        // Map to include flavour_name and size_name from the products list
+        const productsForAPI: BatchProduct[] = validProducts.map(p => {
+            const product = products.find(prod => prod.product_id === p.product_id);
+            return {
+                product_id: p.product_id,
+                quantity: p.quantity,
+                flavour_name: product?.flavour_name || '',
+                size_name: product?.size_name || ''
+            };
+        });
+
         setLoading(true);
         try {
             await BatchAPI.create({
-                ...formData,
-                products: validProducts
+                batch_number: formData.batch_number,
+                batch_date: formData.batch_date,
+                expiry_date: formData.expiry_date,
+                supervisor_id: formData.supervisor_id,
+                notes: formData.notes,
+                products: productsForAPI
             });
 
             navigate('/batches');
-        } catch (error: any) {
-            setFormError(error.response?.data?.error || 'Something went wrong while creating this batch. Please try again.');
+        } catch (error: unknown) {
+            const apiError = error as ApiError;
+            setFormError(apiError.response?.data?.error || 'Something went wrong while creating this batch. Please try again.');
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleCancel = (): void => {
+        navigate('/batches');
     };
 
     return (
@@ -133,7 +168,7 @@ const BatchForm: React.FC = () => {
                     </div>
                 </div>
                 <div className="header-actions">
-                    <button className="btn-secondary" onClick={() => navigate('/batches')}>
+                    <button className="btn-secondary" onClick={handleCancel}>
                         <i className="bi bi-x-lg" aria-hidden="true"></i>
                         Cancel
                     </button>
@@ -291,7 +326,7 @@ const BatchForm: React.FC = () => {
                         <div className="empty-state">
                             <i className="bi bi-inbox" aria-hidden="true"></i>
                             <p>No products added yet</p>
-                            <span className="empty-subtext">Click "Add Product" to record the batch output</span>
+                            <span className="empty-subtext">Click &quot;Add Product&quot; to record the batch output</span>
                         </div>
                     )}
                 </div>
