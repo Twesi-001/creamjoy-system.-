@@ -56,7 +56,7 @@ interface Order {
     order_date: string;
     status: string;
     customer_id: number;
-    total_amount: number;
+    total_amount: number | string;  // Allow string to handle API response
 }
 
 interface Delivery {
@@ -183,6 +183,16 @@ const Dashboard: React.FC = () => {
         return statusMap[status?.toLowerCase()] || 'badge-secondary';
     }, []);
 
+    // Helper to safely convert order total to number
+    const safeToNumber = (value: number | string): number => {
+        if (typeof value === 'number') return value;
+        if (typeof value === 'string') {
+            const parsed = parseFloat(value);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+        return 0;
+    };
+
     const fetchDashboardData = useCallback(async (): Promise<void> => {
         setLoading(true);
         setError('');
@@ -237,10 +247,11 @@ const Dashboard: React.FC = () => {
             const totalOrders = orders.length;
             const totalCustomers = customers.length;
             const totalProducts = products.length;
-            const totalRevenue = orders.reduce(
-                (sum: number, order: Order) => sum + (order.total_amount || 0),
-                0
-            );
+            
+            // ✅ FIX: Safely calculate total revenue
+            const totalRevenue = orders.reduce((sum: number, order: Order) => {
+                return sum + safeToNumber(order.total_amount);
+            }, 0);
 
             setMetrics({
                 todayBatches,
@@ -292,7 +303,9 @@ const Dashboard: React.FC = () => {
                         return false;
                     }
                 });
-                return dayOrders.reduce((sum: number, order: Order) => sum + (order.total_amount || 0), 0);
+                return dayOrders.reduce((sum: number, order: Order) => {
+                    return sum + safeToNumber(order.total_amount);
+                }, 0);
             });
 
             setRevenueChartData({
@@ -363,21 +376,18 @@ const Dashboard: React.FC = () => {
                     value={metrics.todayBatches}
                     icon="bi bi-box-seam"
                     color="primary"
-                    isCurrency={false}
                 />
                 <MetricCard
                     title="Pending Deliveries"
                     value={metrics.pendingDeliveries}
                     icon="bi bi-truck"
                     color="warning"
-                    isCurrency={false}
                 />
                 <MetricCard
                     title="Low Stock Alerts"
                     value={metrics.lowStock}
                     icon="bi bi-exclamation-triangle"
                     color="danger"
-                    isCurrency={false}
                 />
                 <MetricCard
                     title="Total Revenue"
