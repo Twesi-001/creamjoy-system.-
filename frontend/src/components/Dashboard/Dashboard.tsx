@@ -1,3 +1,5 @@
+
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -193,145 +195,192 @@ const Dashboard: React.FC = () => {
         return 0;
     };
 
-    const fetchDashboardData = useCallback(async (): Promise<void> => {
-        setLoading(true);
-        setError('');
-        try {
-            const [
-                batchesRes,
-                ordersRes,
-                deliveriesRes,
-                creditRes,
-                customersRes,
-                productsRes,
-                rawMaterialsRes
-            ] = await Promise.all([
-                BatchAPI.getAll(),
-                OrderAPI.getAll(),
-                DeliveryAPI.getAll(),
-                CreditAPI.getSummary(),
-                CustomerAPI.getAll(),
-                ProductAPI.getAll(),
-                RawMaterialAPI.getAll()
-            ]);
+   const fetchDashboardData = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setError('');
+    try {
+        const [
+            batchesRes,
+            ordersRes,
+            deliveriesRes,
+            creditRes,
+            customersRes,
+            productsRes,
+            rawMaterialsRes
+        ] = await Promise.all([
+            BatchAPI.getAll(),
+            OrderAPI.getAll(),
+            DeliveryAPI.getAll(),
+            CreditAPI.getSummary(),
+            CustomerAPI.getAll(),
+            ProductAPI.getAll(),
+            RawMaterialAPI.getAll()
+        ]);
 
-            const batches = (batchesRes?.data || []) as Batch[];
-            const orders = (ordersRes?.data || []) as unknown as Order[];
-            const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
-            const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
-            const customers = (customersRes?.data || []) as CustomerData[];
-            const products = (productsRes?.data || []) as unknown as Product[];
-            const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
+        const batches = (batchesRes?.data || []) as Batch[];
+        const orders = (ordersRes?.data || []) as unknown as Order[];
+        const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
+        const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
+        const customers = (customersRes?.data || []) as CustomerData[];
+        const products = (productsRes?.data || []) as unknown as Product[];
+        const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            const today = formatDate(new Date());
+        // ✅ FIX: Get today's date in a consistent format
+        const today = new Date();
+        
+        // Alternative: Get today as a Date object without time
+        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-            const todayBatches = batches.filter((batch: Batch) => {
+        // ✅ FIX: Count today's batches correctly
+        const todayBatches = batches.filter((batch: Batch) => {
+            if (!batch.batch_date) return false;
+            try {
+                // Parse the batch date
+                const batchDate = new Date(batch.batch_date);
+                // Compare year, month, day
+                return batchDate.getFullYear() === todayDate.getFullYear() &&
+                       batchDate.getMonth() === todayDate.getMonth() &&
+                       batchDate.getDate() === todayDate.getDate();
+            } catch {
+                return false;
+            }
+        }).length;
+
+        console.log('📊 Today\'s batches:', todayBatches);
+        console.log('📊 Total batches:', batches.length);
+        console.log('📊 Sample batch date:', batches[0]?.batch_date);
+
+        const pendingDeliveries = deliveries.filter(
+            (delivery: Delivery) => delivery.status === 'pending'
+        ).length;
+
+        const lowStockItemsList = rawMaterials.filter(
+            (item: RawMaterial) => item.current_stock <= item.minimum_stock
+        );
+        const lowStock = lowStockItemsList.length;
+
+        const totalOrders = orders.length;
+        const totalCustomers = customers.length;
+        const totalProducts = products.length;
+        
+        const totalRevenue = orders.reduce((sum: number, order: Order) => {
+            return sum + safeToNumber(order.total_amount);
+        }, 0);
+
+        const creditOutstanding = safeToNumber(credit.total_outstanding);
+
+        setMetrics({
+            todayBatches,
+            pendingDeliveries,
+            lowStock,
+            creditOutstanding,
+            totalOrders,
+            totalCustomers,
+            totalProducts,
+            totalRevenue
+        });
+
+        setRecentBatches(batches.slice(0, 10));
+        setLowStockItems(lowStockItemsList);
+
+        // ✅ FIX: Prepare chart data with correct date comparison
+        const last7Days: string[] = [];
+        for (let i = 6; i >= 0; i -= 1) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const dateStr = date.toISOString().split('T')[0];
+            last7Days.push(dateStr);
+        }
+
+        const dailyBatches: DailyBatch[] = last7Days.map((dateStr: string) => {
+            // Parse the date string to compare
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const compareDate = new Date(year, month - 1, day);
+            
+            const count = batches.filter((batch: Batch) => {
                 if (!batch.batch_date) return false;
                 try {
                     const batchDate = new Date(batch.batch_date);
-                    return formatDate(batchDate) === today;
+                    return batchDate.getFullYear() === compareDate.getFullYear() &&
+                           batchDate.getMonth() === compareDate.getMonth() &&
+                           batchDate.getDate() === compareDate.getDate();
                 } catch {
                     return false;
                 }
             }).length;
-
-            const pendingDeliveries = deliveries.filter(
-                (delivery: Delivery) => delivery.status === 'pending'
-            ).length;
-
-            const lowStockItemsList = rawMaterials.filter(
-                (item: RawMaterial) => item.current_stock <= item.minimum_stock
-            );
-            const lowStock = lowStockItemsList.length;
-
-            const totalOrders = orders.length;
-            const totalCustomers = customers.length;
-            const totalProducts = products.length;
             
-            // Safely calculate total revenue
-            const totalRevenue = orders.reduce((sum: number, order: Order) => {
+            return { date: dateStr, count };
+        });
+
+        setChartData({
+            labels: dailyBatches.map((d: DailyBatch) => {
+                const [year, month, day] = d.date.split('-').map(Number);
+                const date = new Date(year, month - 1, day);
+                return date.toLocaleDateString('en-UG', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }),
+            datasets: [
+                {
+                    label: 'Batches Produced',
+                    data: dailyBatches.map((d: DailyBatch) => d.count),
+                    backgroundColor: '#1D9E75',
+                    borderRadius: 4
+                }
+            ]
+        });
+
+        // ✅ FIX: Revenue chart with correct date comparison
+        const dailyRevenue = last7Days.map((dateStr: string) => {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const compareDate = new Date(year, month - 1, day);
+            
+            const dayOrders = orders.filter((order: Order) => {
+                if (!order.order_date) return false;
+                try {
+                    const orderDate = new Date(order.order_date);
+                    return orderDate.getFullYear() === compareDate.getFullYear() &&
+                           orderDate.getMonth() === compareDate.getMonth() &&
+                           orderDate.getDate() === compareDate.getDate();
+                } catch {
+                    return false;
+                }
+            });
+            return dayOrders.reduce((sum: number, order: Order) => {
                 return sum + safeToNumber(order.total_amount);
             }, 0);
+        });
 
-            // ✅ FIX: Safely calculate credit outstanding
-            const creditOutstanding = safeToNumber(credit.total_outstanding);
-
-            setMetrics({
-                todayBatches,
-                pendingDeliveries,
-                lowStock,
-                creditOutstanding,
-                totalOrders,
-                totalCustomers,
-                totalProducts,
-                totalRevenue
-            });
-
-            setRecentBatches(batches.slice(0, 10));
-            setLowStockItems(lowStockItemsList);
-
-            const last7Days: string[] = getLast7Days();
-            const dailyBatches: DailyBatch[] = last7Days.map((date: string) => ({
-                date,
-                count: batches.filter((batch: Batch) => {
-                    if (!batch.batch_date) return false;
-                    try {
-                        const batchDate = new Date(batch.batch_date);
-                        return formatDate(batchDate) === date;
-                    } catch {
-                        return false;
-                    }
-                }).length
-            }));
-
-            setChartData({
-                labels: dailyBatches.map((d: DailyBatch) => formatDateDisplay(d.date)),
-                datasets: [
-                    {
-                        label: 'Batches Produced',
-                        data: dailyBatches.map((d: DailyBatch) => d.count),
-                        backgroundColor: '#1D9E75',
-                        borderRadius: 4
-                    }
-                ]
-            });
-
-            const dailyRevenue = last7Days.map((date: string) => {
-                const dayOrders = orders.filter((order: Order) => {
-                    if (!order.order_date) return false;
-                    try {
-                        const orderDate = new Date(order.order_date);
-                        return formatDate(orderDate) === date;
-                    } catch {
-                        return false;
-                    }
+        setRevenueChartData({
+            labels: last7Days.map((dateStr: string) => {
+                const [year, month, day] = dateStr.split('-').map(Number);
+                const date = new Date(year, month - 1, day);
+                return date.toLocaleDateString('en-UG', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
                 });
-                return dayOrders.reduce((sum: number, order: Order) => {
-                    return sum + safeToNumber(order.total_amount);
-                }, 0);
-            });
-
-            setRevenueChartData({
-                labels: last7Days.map((d: string) => formatDateDisplay(d)),
-                datasets: [
-                    {
-                        label: 'Revenue (UGX)',
-                        data: dailyRevenue,
-                        backgroundColor: 'rgba(29, 158, 117, 0.2)',
-                        borderColor: '#1D9E75',
-                        fill: true,
-                        tension: 0.4
-                    }
-                ]
-            });
-        } catch (error) {
-            console.error('Error fetching dashboard data:', error);
-            setError('Unable to load dashboard data right now. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    }, [getLast7Days]);
-
+            }),
+            datasets: [
+                {
+                    label: 'Revenue (UGX)',
+                    data: dailyRevenue,
+                    backgroundColor: 'rgba(29, 158, 117, 0.2)',
+                    borderColor: '#1D9E75',
+                    fill: true,
+                    tension: 0.4
+                }
+            ]
+        });
+    } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+        setError('Unable to load dashboard data right now. Please try again.');
+    } finally {
+        setLoading(false);
+    }
+}, [getLast7Days]);
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
