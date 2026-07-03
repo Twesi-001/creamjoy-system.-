@@ -9,7 +9,7 @@
 .dashboard-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     margin-bottom: 28px;
     flex-wrap: wrap;
     gap: 16px;
@@ -40,6 +40,45 @@
     margin: 4px 0 0;
     color: #4a4a6a;
     font-size: 0.95rem;
+}
+
+/* Dashboard Actions */
+.dashboard-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.last-refresh {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: #8a8aaa;
+}
+
+.btn-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5f0;
+    color: #1d9e75;
+    border: 1px solid #1d9e75;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-refresh:hover {
+    background: #1d9e75;
+    color: white;
+}
+
+.btn-refresh i {
+    font-size: 0.85rem;
 }
 
 /* Metrics Grid */
@@ -403,6 +442,11 @@
         font-size: 0.9rem;
     }
 
+    .dashboard-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
     .dashboard-content {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -495,6 +539,11 @@
         font-size: 0.85rem;
     }
 
+    .dashboard-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
     .metrics-grid {
         grid-template-columns: 1fr 1fr;
         gap: 10px;
@@ -533,6 +582,15 @@
         width: 36px;
         height: 36px;
     }
+
+    .btn-refresh {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+    }
+
+    .last-refresh {
+        font-size: 0.65rem;
+    }
 }
 
 /* Reduced Motion */
@@ -542,41 +600,4 @@
         animation: none;
         transition: none;
     }
-}
-.dashboard-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.last-refresh {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
-    color: #8a8aaa;
-}
-
-.btn-refresh {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #e8f5f0;
-    color: #1d9e75;
-    border: 1px solid #1d9e75;
-    padding: 6px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-refresh:hover {
-    background: #1d9e75;
-    color: white;
-}
-
-.btn-refresh i {
-    font-size: 0.9rem;
 }

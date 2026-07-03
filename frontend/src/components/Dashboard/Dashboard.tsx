@@ -224,7 +224,6 @@ const Dashboard: React.FC = () => {
             console.log('📊 Today string:', todayStr);
             console.log('📊 Today batches count:', todayBatches);
             console.log('📊 Total batches:', batches.length);
-            console.log('📊 All batch dates:', batches.map(b => b.batch_date));
 
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
@@ -324,19 +323,9 @@ const Dashboard: React.FC = () => {
         }
     }, []);
 
-    // ✅ Fetch on mount
+    // ✅ Only fetch on mount (no auto-refresh)
     useEffect(() => {
         fetchDashboardData();
-    }, [fetchDashboardData]);
-
-    // ✅ Auto-refresh on page focus
-    useEffect(() => {
-        const handleFocus = () => {
-            console.log('🔄 Dashboard refreshed on focus');
-            fetchDashboardData();
-        };
-        window.addEventListener('focus', handleFocus);
-        return () => window.removeEventListener('focus', handleFocus);
     }, [fetchDashboardData]);
 
     const handleRetry = (): void => {
@@ -370,7 +359,7 @@ const Dashboard: React.FC = () => {
                 <div className="dashboard-actions">
                     <span className="last-refresh">
                         <i className="bi bi-clock" />
-                        Last updated: {lastRefresh.toLocaleTimeString()}
+                        {lastRefresh.toLocaleTimeString()}
                     </span>
                     <button 
                         className="btn-refresh" 
