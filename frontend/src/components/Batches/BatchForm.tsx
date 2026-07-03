@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/immutability */
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BatchAPI, ProductAPI } from '../../api/api';
@@ -17,6 +19,7 @@ interface ProductEntry {
 interface BatchFormData {
     batch_number: string;
     batch_date: string;
+    expiry_date: string;
     supervisor_id: number;
     notes: string;
     products: ProductEntry[];
@@ -26,7 +29,8 @@ const SUPERVISORS = [
     { id: 1, name: 'Jack' },
     { id: 2, name: 'Namuyanja' },
     { id: 6, name: 'Alex' },
-    { id: 7, name: 'Levi' }
+    { id: 7, name: 'Levi' },
+    { id: 13, name: 'System Admin' }
 ];
 
 const BatchForm: React.FC = () => {
@@ -37,7 +41,8 @@ const BatchForm: React.FC = () => {
     const [formData, setFormData] = useState<BatchFormData>({
         batch_number: '',
         batch_date: new Date().toISOString().split('T')[0],
-        supervisor_id: 1,
+        expiry_date: '',
+        supervisor_id: 13,
         notes: '',
         products: []
     });
@@ -118,22 +123,26 @@ const BatchForm: React.FC = () => {
     return (
         <div className="batch-form">
             <div className="page-header">
-                <div className="header-text">
-                    <h1>
+                <div className="header-left">
+                    <div className="header-icon">
                         <i className="bi bi-box-seam" aria-hidden="true"></i>
-                        Record New Batch
-                    </h1>
-                    <p className="page-subtitle">Log a new production batch and the products it yielded.</p>
+                    </div>
+                    <div className="header-text">
+                        <h1>Record New Batch</h1>
+                        <p className="header-subtitle">Log a new production batch and the products it yielded</p>
+                    </div>
                 </div>
-                <button className="btn btn-secondary" onClick={() => navigate('/batches')}>
-                    <i className="bi bi-arrow-left" aria-hidden="true"></i>
-                    Cancel
-                </button>
+                <div className="header-actions">
+                    <button className="btn-secondary" onClick={() => navigate('/batches')}>
+                        <i className="bi bi-x-lg" aria-hidden="true"></i>
+                        Cancel
+                    </button>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit} className="form-container" noValidate>
                 {formError && (
-                    <div className="form-alert" role="alert" aria-live="polite">
+                    <div className="alert alert-error" role="alert" aria-live="polite">
                         <i className="bi bi-exclamation-circle" aria-hidden="true"></i>
                         <span>{formError}</span>
                     </div>
@@ -143,7 +152,7 @@ const BatchForm: React.FC = () => {
                     <div className="form-group">
                         <label htmlFor="batch_number">
                             <i className="bi bi-upc-scan" aria-hidden="true"></i>
-                            Batch Number *
+                            Batch Number <span className="required">*</span>
                         </label>
                         <input
                             type="text"
@@ -151,7 +160,7 @@ const BatchForm: React.FC = () => {
                             name="batch_number"
                             value={formData.batch_number}
                             onChange={handleChange}
-                            placeholder="e.g., 09"
+                            placeholder="e.g., BATCH-001"
                             required
                             aria-required="true"
                         />
@@ -160,7 +169,7 @@ const BatchForm: React.FC = () => {
                     <div className="form-group">
                         <label htmlFor="batch_date">
                             <i className="bi bi-calendar-event" aria-hidden="true"></i>
-                            Batch Date *
+                            Batch Date <span className="required">*</span>
                         </label>
                         <input
                             type="date"
@@ -170,6 +179,20 @@ const BatchForm: React.FC = () => {
                             onChange={handleChange}
                             required
                             aria-required="true"
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="expiry_date">
+                            <i className="bi bi-calendar-x" aria-hidden="true"></i>
+                            Expiry Date
+                        </label>
+                        <input
+                            type="date"
+                            id="expiry_date"
+                            name="expiry_date"
+                            value={formData.expiry_date}
+                            onChange={handleChange}
                         />
                     </div>
 
@@ -211,24 +234,26 @@ const BatchForm: React.FC = () => {
                         <h3>
                             <i className="bi bi-clipboard-data" aria-hidden="true"></i>
                             Products Produced
+                            <span className="product-count">{formData.products.length}</span>
                         </h3>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={addProductRow}>
+                        <button type="button" className="btn-add-product" onClick={addProductRow}>
                             <i className="bi bi-plus-circle" aria-hidden="true"></i>
                             Add Product
                         </button>
                     </div>
 
                     {formData.products.length > 0 && (
-                        <div className="product-row product-row-labels" aria-hidden="true">
+                        <div className="product-row product-row-labels">
                             <span>Product</span>
                             <span>Quantity</span>
-                            <span></span>
+                            <span className="action-label">Action</span>
                         </div>
                     )}
 
                     {formData.products.map((item, index) => (
                         <div key={index} className="product-row">
                             <select
+                                className="product-select"
                                 aria-label={`Product for row ${index + 1}`}
                                 value={item.product_id}
                                 onChange={(e) => handleProductChange(index, 'product_id', e.target.value)}
@@ -243,20 +268,21 @@ const BatchForm: React.FC = () => {
 
                             <input
                                 type="number"
+                                className="quantity-input"
                                 aria-label={`Quantity for row ${index + 1}`}
                                 value={item.quantity || ''}
                                 onChange={(e) => handleProductChange(index, 'quantity', e.target.value)}
-                                placeholder="Quantity"
+                                placeholder="Qty"
                                 min="0"
                             />
 
                             <button
                                 type="button"
-                                className="btn-icon btn-danger"
+                                className="btn-remove"
                                 onClick={() => removeProductRow(index)}
                                 aria-label={`Remove product row ${index + 1}`}
                             >
-                                <i className="bi bi-trash" aria-hidden="true"></i>
+                                <i className="bi bi-x-lg" aria-hidden="true"></i>
                             </button>
                         </div>
                     ))}
@@ -264,15 +290,16 @@ const BatchForm: React.FC = () => {
                     {formData.products.length === 0 && (
                         <div className="empty-state">
                             <i className="bi bi-inbox" aria-hidden="true"></i>
-                            <p>No products added yet. Use "Add Product" to record the batch output.</p>
+                            <p>No products added yet</p>
+                            <span className="empty-subtext">Click "Add Product" to record the batch output</span>
                         </div>
                     )}
                 </div>
 
-                <button type="submit" className="btn btn-primary submit-btn" disabled={loading} aria-busy={loading}>
+                <button type="submit" className="btn-submit" disabled={loading} aria-busy={loading}>
                     {loading ? (
                         <>
-                            <i className="bi bi-arrow-repeat spin" aria-hidden="true"></i>
+                            <span className="spinner-small"></span>
                             Creating Batch...
                         </>
                     ) : (
