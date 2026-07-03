@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -12,6 +13,7 @@ interface Batch {
     total_units: number;
     supervisor_name: string | null;
     status: string;
+    created_at?: string;
     products?: Array<{
         product_id: number;
         quantity: number;
@@ -26,6 +28,47 @@ interface ApiResponse<T = unknown> {
     error?: string;
 }
 
+// Helper function to format only date (without time) in Uganda time (EAT - UTC+3)
+const formatDateOnly = (dateString: string): string => {
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        
+        const options: Intl.DateTimeFormatOptions = {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'Africa/Kampala'
+        };
+        return date.toLocaleString('en-UG', options);
+    } catch {
+        return dateString;
+    }
+};
+
+// Helper function to format full date and time in Uganda time
+const formatDateTime = (dateString: string): string => {
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        
+        const options: Intl.DateTimeFormatOptions = {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Africa/Kampala'
+        };
+        return date.toLocaleString('en-UG', options);
+    } catch {
+        return dateString;
+    }
+};
+
 const BatchList: React.FC = () => {
     const [batches, setBatches] = useState<Batch[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -37,14 +80,12 @@ const BatchList: React.FC = () => {
             const response = await BatchAPI.getAll() as ApiResponse<Batch[]>;
             const data = response.data || [];
 
-            // Handle different response structures
             let batchesData: Batch[] = [];
             if (Array.isArray(data)) {
                 batchesData = data;
             } else if (data && typeof data === 'object' && 'data' in data && Array.isArray((data as { data: Batch[] }).data)) {
                 batchesData = (data as { data: Batch[] }).data;
             } else if (data && typeof data === 'object') {
-                // Try to find the array in the object
                 const foundKey = Object.keys(data).find(key => Array.isArray((data as Record<string, unknown>)[key]));
                 if (foundKey) {
                     batchesData = (data as Record<string, Batch[]>)[foundKey];
@@ -58,15 +99,13 @@ const BatchList: React.FC = () => {
             setLoading(false);
         }
     }, []);
-    console.log('🎯 Rendering with batches count:', batches.length);
-    console.log('🎯 First batch:', batches[0]);
 
     useEffect(() => {
         fetchBatches();
     }, [fetchBatches]);
 
     const getStatusBadgeClass = (status: string): string => {
-        switch (status) {
+        switch (status?.toLowerCase()) {
             case 'completed':
                 return 'badge-success';
             case 'in_progress':
@@ -100,10 +139,7 @@ const BatchList: React.FC = () => {
                         </div>
                     </div>
                     <div className="header-actions">
-                        <button
-                            className="btn-primary"
-                            onClick={handleNewBatch}
-                        >
+                        <button className="btn-primary" onClick={handleNewBatch}>
                             <i className="bi bi-plus-circle" aria-hidden="true"></i>
                             New Batch
                         </button>
@@ -133,10 +169,7 @@ const BatchList: React.FC = () => {
                     <span className="batch-count">
                         {batches.length} {batches.length === 1 ? 'batch' : 'batches'}
                     </span>
-                    <button
-                        className="btn-primary"
-                        onClick={handleNewBatch}
-                    >
+                    <button className="btn-primary" onClick={handleNewBatch}>
                         <i className="bi bi-plus-circle" aria-hidden="true"></i>
                         New Batch
                     </button>
@@ -166,7 +199,7 @@ const BatchList: React.FC = () => {
                             {batches.map((batch) => (
                                 <tr key={batch.batch_id}>
                                     <td><strong>{batch.batch_number}</strong></td>
-                                    <td>{batch.batch_date}</td>
+                                    <td>{formatDateOnly(batch.batch_date)}</td>
                                     <td>{batch.total_units || 0}</td>
                                     <td>{batch.supervisor_name || 'N/A'}</td>
                                     <td>
