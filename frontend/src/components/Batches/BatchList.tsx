@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -47,27 +47,6 @@ const formatDateOnly = (dateString: string): string => {
     }
 };
 
-// Helper function to format full date and time in Uganda time
-const formatDateTime = (dateString: string): string => {
-    if (!dateString) return 'N/A';
-    try {
-        const date = new Date(dateString);
-        if (isNaN(date.getTime())) return dateString;
-        
-        const options: Intl.DateTimeFormatOptions = {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-            timeZone: 'Africa/Kampala'
-        };
-        return date.toLocaleString('en-UG', options);
-    } catch {
-        return dateString;
-    }
-};
 
 const BatchList: React.FC = () => {
     const [batches, setBatches] = useState<Batch[]>([]);
