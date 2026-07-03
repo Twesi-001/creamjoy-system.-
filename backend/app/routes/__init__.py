@@ -18,5 +18,6 @@ from . import admin
 from . import test
 from . import flavours
 from . import pack_sizes
+from . import staff  # Make sure this line exists
 
 print("All routes registered!")

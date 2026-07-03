@@ -1,129 +1,21 @@
 from app.database import execute_query, execute_insert, execute_update
 
-class Batch:
-    @staticmethod
-    def get_all():
-        return execute_query("""
-            SELECT 
-                b.*, 
-                s.name as supervisor_name,
-                (SELECT SUM(bp.quantity_produced) 
-                 FROM batch_products bp 
-                 WHERE bp.batch_id = b.batch_id) as total_units
-            FROM batches b
-            LEFT JOIN staff s ON b.supervisor_id = s.staff_id
-            ORDER BY b.batch_date DESC
-        """)
-    
-    @staticmethod
-    def get_by_id(batch_id):
-        result = execute_query("""
-            SELECT b.*, s.name as supervisor_name
-            FROM batches b
-            LEFT JOIN staff s ON b.supervisor_id = s.staff_id
-            WHERE b.batch_id = %s
-        """, (batch_id,))
-        return result[0] if result else None
-    
-    @staticmethod
-    def create(batch_number, batch_date, supervisor_id, notes=None):
-        return execute_insert("""
-            INSERT INTO batches (batch_number, batch_date, supervisor_id, notes)
-            VALUES (%s, %s, %s, %s)
-        """, (batch_number, batch_date, supervisor_id, notes))
-    
-    @staticmethod
-    def update_status(batch_id, status):
-        return execute_update("""
-            UPDATE batches SET status = %s WHERE batch_id = %s
-        """, (status, batch_id))
-
-
-# ✅ Add Product class
-class Product:
-    @staticmethod
-    def get_all():
-        return execute_query("""
-            SELECT p.*, f.flavour_name, s.size_name
-            FROM products p
-            JOIN flavours f ON p.flavour_id = f.flavour_id
-            JOIN pack_sizes s ON p.size_id = s.size_id
-            ORDER BY f.flavour_name,
-                CASE s.size_name
-                    WHEN '5L' THEN 1
-                    WHEN '2L' THEN 2
-                    WHEN '1L' THEN 3
-                    WHEN '300ml' THEN 4
-                    ELSE 5
-                END
-        """)
-    
-    @staticmethod
-    def get_by_id(product_id):
-        result = execute_query("""
-            SELECT p.*, f.flavour_name, s.size_name
-            FROM products p
-            JOIN flavours f ON p.flavour_id = f.flavour_id
-            JOIN pack_sizes s ON p.size_id = s.size_id
-            WHERE p.product_id = %s
-        """, (product_id,))
-        return result[0] if result else None
-
-
-class Staff:
-    @staticmethod
-    def get_all():
-        return execute_query("SELECT * FROM staff ORDER BY name")
-    
-    @staticmethod
-    def get_by_id(staff_id):
-        result = execute_query("SELECT * FROM staff WHERE staff_id = %s", (staff_id,))
-        return result[0] if result else None
-    
-    @staticmethod
-    def get_by_email(email):
-        result = execute_query("SELECT * FROM staff WHERE email = %s", (email,))
-        return result[0] if result else None
-
-
-class Order:
-    @staticmethod
-    def get_all():
-        return execute_query("""
-            SELECT o.*, c.name as customer_name
-            FROM orders o
-            JOIN customers c ON o.customer_id = c.customer_id
-            ORDER BY o.order_date DESC
-        """)
-    
-    @staticmethod
-    def get_by_id(order_id):
-        result = execute_query("""
-            SELECT o.*, c.name as customer_name
-            FROM orders o
-            JOIN customers c ON o.customer_id = c.customer_id
-            WHERE o.order_id = %s
-        """, (order_id,))
-        return result[0] if result else None
-    
-    @staticmethod
-    def create(customer_id, order_date, delivery_date, payment_method, total_amount):
-        return execute_insert("""
-            INSERT INTO orders (customer_id, order_date, delivery_date, payment_method, payment_status, total_amount_ugx)
-            VALUES (%s, %s, %s, %s, 'pending', %s)
-        """, (customer_id, order_date, delivery_date, payment_method, total_amount))
-    
-    @staticmethod
-    def update_status(order_id, status):
-        return execute_update("""
-            UPDATE orders SET payment_status = %s WHERE order_id = %s
-        """, (status, order_id))
-
 
 class Customer:
     @staticmethod
     def get_all():
-        return execute_query("SELECT * FROM customers ORDER BY name")
+        return execute_query("""
+            SELECT 
+                customer_id, 
+                customer_name as name, 
+                location, 
+                training_phone as phone, 
+                customer_type, 
+                notes,
+                created_at
+            FROM customers 
+            ORDER BY customer_name
+        """)
     
     @staticmethod
     def get_by_id(customer_id):
@@ -173,5 +65,305 @@ class Inventory:
         return execute_update("""
             UPDATE raw_materials 
             SET current_stock = current_stock + %s 
+            WHERE material_id = %s
+        """, (quantity, material_id))
+
+
+class Staff:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                staff_id,
+                name,
+                email,
+                role,
+                phone,
+                status,
+                created_at
+            FROM staff
+            WHERE status = 'active'
+            ORDER BY name
+        """)
+    
+    @staticmethod
+    def get_by_id(staff_id):
+        result = execute_query("""
+            SELECT 
+                staff_id,
+                name,
+                email,
+                role,
+                phone,
+                status,
+                created_at
+            FROM staff
+            WHERE staff_id = %s
+        """, (staff_id,))
+        return result[0] if result else None
+    
+    @staticmethod
+    def create(name, email, password_hash, role='delivery', phone=None):
+        return execute_insert("""
+            INSERT INTO staff (name, email, password_hash, role, phone)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (name, email, password_hash, role, phone))
+    
+    @staticmethod
+    def update(staff_id, name=None, email=None, role=None, phone=None, status=None):
+        updates = []
+        params = []
+        
+        if name is not None:
+            updates.append("name = %s")
+            params.append(name)
+        if email is not None:
+            updates.append("email = %s")
+            params.append(email)
+        if role is not None:
+            updates.append("role = %s")
+            params.append(role)
+        if phone is not None:
+            updates.append("phone = %s")
+            params.append(phone)
+        if status is not None:
+            updates.append("status = %s")
+            params.append(status)
+        
+        if not updates:
+            return 0
+        
+        params.append(staff_id)
+        return execute_update(f"""
+            UPDATE staff 
+            SET {', '.join(updates)}
+            WHERE staff_id = %s
+        """, params)
+    
+    @staticmethod
+    def delete(staff_id):
+        return execute_update("DELETE FROM staff WHERE staff_id = %s", (staff_id,))
+    
+    @staticmethod
+    def update_password(staff_id, password_hash):
+        return execute_update("""
+            UPDATE staff 
+            SET password_hash = %s 
+            WHERE staff_id = %s
+        """, (password_hash, staff_id))
+    
+    @staticmethod
+    def get_by_email(email):
+        result = execute_query("""
+            SELECT 
+                staff_id,
+                name,
+                email,
+                password_hash,
+                role,
+                phone,
+                status,
+                created_at
+            FROM staff
+            WHERE email = %s
+        """, (email,))
+        return result[0] if result else None
+    
+    @staticmethod
+    def update_last_login(staff_id):
+        return execute_update("""
+            UPDATE staff 
+            SET last_login = CURRENT_TIMESTAMP 
+            WHERE staff_id = %s
+        """, (staff_id,))
+
+
+class Order:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                o.order_id,
+                o.order_number,
+                o.order_date,
+                o.status,
+                o.total_amount,
+                c.name as customer_name,
+                c.location as customer_location
+            FROM orders o
+            JOIN customers c ON o.customer_id = c.customer_id
+            ORDER BY o.order_date DESC
+        """)
+    
+    @staticmethod
+    def get_by_id(order_id):
+        result = execute_query("""
+            SELECT 
+                o.*,
+                c.name as customer_name,
+                c.location as customer_location
+            FROM orders o
+            JOIN customers c ON o.customer_id = c.customer_id
+            WHERE o.order_id = %s
+        """, (order_id,))
+        return result[0] if result else None
+
+
+class Product:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                p.product_id,
+                p.flavour_id,
+                p.size_id,
+                f.flavour_name,
+                s.size_name,
+                p.unit_price,
+                p.created_at
+            FROM products p
+            JOIN flavours f ON p.flavour_id = f.flavour_id
+            JOIN pack_sizes s ON p.size_id = s.size_id
+            ORDER BY f.flavour_name, s.size_name
+        """)
+    
+    @staticmethod
+    def get_by_id(product_id):
+        result = execute_query("""
+            SELECT 
+                p.product_id,
+                p.flavour_id,
+                p.size_id,
+                f.flavour_name,
+                s.size_name,
+                p.unit_price,
+                p.created_at
+            FROM products p
+            JOIN flavours f ON p.flavour_id = f.flavour_id
+            JOIN pack_sizes s ON p.size_id = s.size_id
+            WHERE p.product_id = %s
+        """, (product_id,))
+        return result[0] if result else None
+
+
+class Supplier:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                supplier_id,
+                supplier_name,
+                contact_person,
+                phone,
+                email,
+                location,
+                notes,
+                created_at
+            FROM suppliers
+            ORDER BY supplier_name
+        """)
+    
+    @staticmethod
+    def get_by_id(supplier_id):
+        result = execute_query("""
+            SELECT 
+                supplier_id,
+                supplier_name,
+                contact_person,
+                phone,
+                email,
+                location,
+                notes,
+                created_at
+            FROM suppliers
+            WHERE supplier_id = %s
+        """, (supplier_id,))
+        return result[0] if result else None
+
+
+class Batch:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                b.batch_id,
+                b.batch_number,
+                b.batch_date,
+                b.total_units,
+                b.status,
+                b.created_at
+            FROM batches b
+            ORDER BY b.batch_date DESC
+        """)
+    
+    @staticmethod
+    def get_by_id(batch_id):
+        result = execute_query("""
+            SELECT 
+                b.batch_id,
+                b.batch_number,
+                b.batch_date,
+                b.total_units,
+                b.status,
+                b.created_at
+            FROM batches b
+            WHERE b.batch_id = %s
+        """, (batch_id,))
+        return result[0] if result else None
+
+
+class RawMaterial:
+    @staticmethod
+    def get_all():
+        return execute_query("""
+            SELECT 
+                r.material_id,
+                r.material_name,
+                r.unit,
+                r.cost_per_unit_ugx,
+                r.current_stock,
+                r.minimum_stock,
+                r.last_restocked,
+                r.supplier_id,
+                s.supplier_name
+            FROM raw_materials r
+            LEFT JOIN suppliers s ON r.supplier_id = s.supplier_id
+            ORDER BY r.material_name
+        """)
+    
+    @staticmethod
+    def get_by_id(material_id):
+        result = execute_query("""
+            SELECT 
+                r.material_id,
+                r.material_name,
+                r.unit,
+                r.cost_per_unit_ugx,
+                r.current_stock,
+                r.minimum_stock,
+                r.last_restocked,
+                r.supplier_id,
+                s.supplier_name
+            FROM raw_materials r
+            LEFT JOIN suppliers s ON r.supplier_id = s.supplier_id
+            WHERE r.material_id = %s
+        """, (material_id,))
+        return result[0] if result else None
+    
+    @staticmethod
+    def update_stock(material_id, quantity):
+        return execute_update("""
+            UPDATE raw_materials 
+            SET current_stock = current_stock - %s,
+                last_restocked = CURRENT_DATE
+            WHERE material_id = %s AND current_stock >= %s
+        """, (quantity, material_id, quantity))
+    
+    @staticmethod
+    def add_stock(material_id, quantity):
+        return execute_update("""
+            UPDATE raw_materials 
+            SET current_stock = current_stock + %s,
+                last_restocked = CURRENT_DATE
             WHERE material_id = %s
         """, (quantity, material_id))
