@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 
-/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -145,47 +145,45 @@ const Dashboard: React.FC = () => {
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
 
-    const formatDate = (date: Date): string => {
-        return date.toISOString().split('T')[0];
-    };
 
-    const getLast7Days = useCallback((): string[] => {
-        const dates: string[] = [];
-        for (let i = 6; i >= 0; i -= 1) {
-            const date = new Date();
-            date.setDate(date.getDate() - i);
-            dates.push(formatDate(date));
-        }
-        return dates;
-    }, []);
-
-    const formatDateDisplay = (dateStr: string): string => {
-        if (!dateStr) return '';
+    // ✅ Helper to parse date string like "03 Jul 2026" to Date object
+    const parseBatchDate = (dateStr: string): Date | null => {
+        if (!dateStr) return null;
         try {
+            // Try parsing "03 Jul 2026" format
+            const parts = dateStr.split(' ');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0]);
+                const monthStr = parts[1];
+                const year = parseInt(parts[2]);
+                
+                const monthMap: Record<string, number> = {
+                    'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+                    'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+                };
+                const month = monthMap[monthStr];
+                if (month !== undefined && !isNaN(day) && !isNaN(year)) {
+                    return new Date(year, month, day);
+                }
+            }
+            // Fallback to standard parsing
             const date = new Date(dateStr);
-            return date.toLocaleDateString('en-UG', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            });
+            if (!isNaN(date.getTime())) {
+                return date;
+            }
+            return null;
         } catch {
-            return dateStr;
+            return null;
         }
     };
 
-    const getStatusBadgeClass = useCallback((status: string): string => {
-        const statusMap: Record<string, string> = {
-            completed: 'badge-success',
-            pending: 'badge-warning',
-            in_progress: 'badge-info',
-            cancelled: 'badge-danger',
-            delivered: 'badge-success',
-            failed: 'badge-danger'
-        };
-        return statusMap[status?.toLowerCase()] || 'badge-secondary';
-    }, []);
+    // ✅ Helper to check if two dates are the same day
+    const isSameDay = (date1: Date, date2: Date): boolean => {
+        return date1.getFullYear() === date2.getFullYear() &&
+               date1.getMonth() === date2.getMonth() &&
+               date1.getDate() === date2.getDate();
+    };
 
-    // Helper to safely convert to number
     const safeToNumber = (value: number | string): number => {
         if (typeof value === 'number') return value;
         if (typeof value === 'string') {
@@ -195,192 +193,172 @@ const Dashboard: React.FC = () => {
         return 0;
     };
 
-   const fetchDashboardData = useCallback(async (): Promise<void> => {
-    setLoading(true);
-    setError('');
-    try {
-        const [
-            batchesRes,
-            ordersRes,
-            deliveriesRes,
-            creditRes,
-            customersRes,
-            productsRes,
-            rawMaterialsRes
-        ] = await Promise.all([
-            BatchAPI.getAll(),
-            OrderAPI.getAll(),
-            DeliveryAPI.getAll(),
-            CreditAPI.getSummary(),
-            CustomerAPI.getAll(),
-            ProductAPI.getAll(),
-            RawMaterialAPI.getAll()
-        ]);
+    const fetchDashboardData = useCallback(async (): Promise<void> => {
+        setLoading(true);
+        setError('');
+        try {
+            const [
+                batchesRes,
+                ordersRes,
+                deliveriesRes,
+                creditRes,
+                customersRes,
+                productsRes,
+                rawMaterialsRes
+            ] = await Promise.all([
+                BatchAPI.getAll(),
+                OrderAPI.getAll(),
+                DeliveryAPI.getAll(),
+                CreditAPI.getSummary(),
+                CustomerAPI.getAll(),
+                ProductAPI.getAll(),
+                RawMaterialAPI.getAll()
+            ]);
 
-        const batches = (batchesRes?.data || []) as Batch[];
-        const orders = (ordersRes?.data || []) as unknown as Order[];
-        const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
-        const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
-        const customers = (customersRes?.data || []) as CustomerData[];
-        const products = (productsRes?.data || []) as unknown as Product[];
-        const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
+            const batches = (batchesRes?.data || []) as Batch[];
+            const orders = (ordersRes?.data || []) as unknown as Order[];
+            const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
+            const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
+            const customers = (customersRes?.data || []) as CustomerData[];
+            const products = (productsRes?.data || []) as unknown as Product[];
+            const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-        // ✅ FIX: Get today's date in a consistent format
-        const today = new Date();
-        
-        // Alternative: Get today as a Date object without time
-        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            // ✅ Get today's date (without time)
+            const today = new Date();
+            const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-        // ✅ FIX: Count today's batches correctly
-        const todayBatches = batches.filter((batch: Batch) => {
-            if (!batch.batch_date) return false;
-            try {
-                // Parse the batch date
-                const batchDate = new Date(batch.batch_date);
-                // Compare year, month, day
-                return batchDate.getFullYear() === todayDate.getFullYear() &&
-                       batchDate.getMonth() === todayDate.getMonth() &&
-                       batchDate.getDate() === todayDate.getDate();
-            } catch {
-                return false;
-            }
-        }).length;
-
-        console.log('📊 Today\'s batches:', todayBatches);
-        console.log('📊 Total batches:', batches.length);
-        console.log('📊 Sample batch date:', batches[0]?.batch_date);
-
-        const pendingDeliveries = deliveries.filter(
-            (delivery: Delivery) => delivery.status === 'pending'
-        ).length;
-
-        const lowStockItemsList = rawMaterials.filter(
-            (item: RawMaterial) => item.current_stock <= item.minimum_stock
-        );
-        const lowStock = lowStockItemsList.length;
-
-        const totalOrders = orders.length;
-        const totalCustomers = customers.length;
-        const totalProducts = products.length;
-        
-        const totalRevenue = orders.reduce((sum: number, order: Order) => {
-            return sum + safeToNumber(order.total_amount);
-        }, 0);
-
-        const creditOutstanding = safeToNumber(credit.total_outstanding);
-
-        setMetrics({
-            todayBatches,
-            pendingDeliveries,
-            lowStock,
-            creditOutstanding,
-            totalOrders,
-            totalCustomers,
-            totalProducts,
-            totalRevenue
-        });
-
-        setRecentBatches(batches.slice(0, 10));
-        setLowStockItems(lowStockItemsList);
-
-        // ✅ FIX: Prepare chart data with correct date comparison
-        const last7Days: string[] = [];
-        for (let i = 6; i >= 0; i -= 1) {
-            const date = new Date();
-            date.setDate(date.getDate() - i);
-            const dateStr = date.toISOString().split('T')[0];
-            last7Days.push(dateStr);
-        }
-
-        const dailyBatches: DailyBatch[] = last7Days.map((dateStr: string) => {
-            // Parse the date string to compare
-            const [year, month, day] = dateStr.split('-').map(Number);
-            const compareDate = new Date(year, month - 1, day);
-            
-            const count = batches.filter((batch: Batch) => {
+            // ✅ Count today's batches using the custom parser
+            const todayBatches = batches.filter((batch: Batch) => {
                 if (!batch.batch_date) return false;
-                try {
-                    const batchDate = new Date(batch.batch_date);
-                    return batchDate.getFullYear() === compareDate.getFullYear() &&
-                           batchDate.getMonth() === compareDate.getMonth() &&
-                           batchDate.getDate() === compareDate.getDate();
-                } catch {
-                    return false;
-                }
+                const batchDate = parseBatchDate(batch.batch_date);
+                if (!batchDate) return false;
+                return isSameDay(batchDate, todayDate);
             }).length;
-            
-            return { date: dateStr, count };
-        });
 
-        setChartData({
-            labels: dailyBatches.map((d: DailyBatch) => {
-                const [year, month, day] = d.date.split('-').map(Number);
-                const date = new Date(year, month - 1, day);
-                return date.toLocaleDateString('en-UG', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                });
-            }),
-            datasets: [
-                {
-                    label: 'Batches Produced',
-                    data: dailyBatches.map((d: DailyBatch) => d.count),
-                    backgroundColor: '#1D9E75',
-                    borderRadius: 4
-                }
-            ]
-        });
+            console.log('📊 Today\'s date:', todayDate.toDateString());
+            console.log('📊 Sample batch date:', batches[0]?.batch_date);
+            console.log('📊 Parsed batch date:', batches[0] ? parseBatchDate(batches[0].batch_date)?.toDateString() : 'N/A');
+            console.log('📊 Today\'s batches:', todayBatches);
+            console.log('📊 Total batches:', batches.length);
 
-        // ✅ FIX: Revenue chart with correct date comparison
-        const dailyRevenue = last7Days.map((dateStr: string) => {
-            const [year, month, day] = dateStr.split('-').map(Number);
-            const compareDate = new Date(year, month - 1, day);
+            const pendingDeliveries = deliveries.filter(
+                (delivery: Delivery) => delivery.status === 'pending'
+            ).length;
+
+            const lowStockItemsList = rawMaterials.filter(
+                (item: RawMaterial) => item.current_stock <= item.minimum_stock
+            );
+            const lowStock = lowStockItemsList.length;
+
+            const totalOrders = orders.length;
+            const totalCustomers = customers.length;
+            const totalProducts = products.length;
             
-            const dayOrders = orders.filter((order: Order) => {
-                if (!order.order_date) return false;
-                try {
-                    const orderDate = new Date(order.order_date);
-                    return orderDate.getFullYear() === compareDate.getFullYear() &&
-                           orderDate.getMonth() === compareDate.getMonth() &&
-                           orderDate.getDate() === compareDate.getDate();
-                } catch {
-                    return false;
-                }
-            });
-            return dayOrders.reduce((sum: number, order: Order) => {
+            const totalRevenue = orders.reduce((sum: number, order: Order) => {
                 return sum + safeToNumber(order.total_amount);
             }, 0);
-        });
 
-        setRevenueChartData({
-            labels: last7Days.map((dateStr: string) => {
-                const [year, month, day] = dateStr.split('-').map(Number);
-                const date = new Date(year, month - 1, day);
-                return date.toLocaleDateString('en-UG', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
+            const creditOutstanding = safeToNumber(credit.total_outstanding);
+
+            setMetrics({
+                todayBatches,
+                pendingDeliveries,
+                lowStock,
+                creditOutstanding,
+                totalOrders,
+                totalCustomers,
+                totalProducts,
+                totalRevenue
+            });
+
+            setRecentBatches(batches.slice(0, 10));
+            setLowStockItems(lowStockItemsList);
+
+            // ✅ Prepare chart data for last 7 days
+            const last7Days: Date[] = [];
+            for (let i = 6; i >= 0; i -= 1) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
+            }
+
+            const dailyBatches: DailyBatch[] = last7Days.map((date: Date) => {
+                const count = batches.filter((batch: Batch) => {
+                    if (!batch.batch_date) return false;
+                    const batchDate = parseBatchDate(batch.batch_date);
+                    if (!batchDate) return false;
+                    return isSameDay(batchDate, date);
+                }).length;
+                
+                return { 
+                    date: date.toISOString().split('T')[0], 
+                    count 
+                };
+            });
+
+            setChartData({
+                labels: dailyBatches.map((d: DailyBatch) => {
+                    const [year, month, day] = d.date.split('-').map(Number);
+                    const date = new Date(year, month - 1, day);
+                    return date.toLocaleDateString('en-UG', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                }),
+                datasets: [
+                    {
+                        label: 'Batches Produced',
+                        data: dailyBatches.map((d: DailyBatch) => d.count),
+                        backgroundColor: '#1D9E75',
+                        borderRadius: 4
+                    }
+                ]
+            });
+
+            // ✅ Prepare revenue chart data
+            const dailyRevenue = last7Days.map((date: Date) => {
+                const dayOrders = orders.filter((order: Order) => {
+                    if (!order.order_date) return false;
+                    try {
+                        const orderDate = new Date(order.order_date);
+                        return isSameDay(new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate()), date);
+                    } catch {
+                        return false;
+                    }
                 });
-            }),
-            datasets: [
-                {
-                    label: 'Revenue (UGX)',
-                    data: dailyRevenue,
-                    backgroundColor: 'rgba(29, 158, 117, 0.2)',
-                    borderColor: '#1D9E75',
-                    fill: true,
-                    tension: 0.4
-                }
-            ]
-        });
-    } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-        setError('Unable to load dashboard data right now. Please try again.');
-    } finally {
-        setLoading(false);
-    }
-}, [getLast7Days]);
+                return dayOrders.reduce((sum: number, order: Order) => {
+                    return sum + safeToNumber(order.total_amount);
+                }, 0);
+            });
+
+            setRevenueChartData({
+                labels: last7Days.map((date: Date) => {
+                    return date.toLocaleDateString('en-UG', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                }),
+                datasets: [
+                    {
+                        label: 'Revenue (UGX)',
+                        data: dailyRevenue,
+                        backgroundColor: 'rgba(29, 158, 117, 0.2)',
+                        borderColor: '#1D9E75',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            });
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+            setError('Unable to load dashboard data right now. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
         fetchDashboardData();
     }, [fetchDashboardData]);
@@ -398,6 +376,10 @@ const Dashboard: React.FC = () => {
                 </div>
             </div>
         );
+    }
+
+    function getStatusBadgeClass(_status: string) {
+        throw new Error('Function not implemented.');
     }
 
     return (
@@ -578,7 +560,7 @@ const Dashboard: React.FC = () => {
                             {recentBatches.map((batch: Batch) => (
                                 <tr key={batch.batch_id}>
                                     <td>{batch.batch_number}</td>
-                                    <td>{formatDateDisplay(batch.batch_date)}</td>
+                                    <td>{batch.batch_date}</td>
                                     <td>{batch.total_units || 0}</td>
                                     <td>
                                         <span className={`badge ${getStatusBadgeClass(batch.status)}`}>
