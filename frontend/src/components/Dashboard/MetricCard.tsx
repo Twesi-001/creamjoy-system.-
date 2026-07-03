@@ -15,6 +15,8 @@ interface MetricCardProps {
     trend?: 'up' | 'down' | 'neutral';
     /** Optional trend value */
     trendValue?: string;
+    /** Number of decimal places (default: 0) */
+    decimalPlaces?: number;
 }
 
 const MetricCard: React.FC<MetricCardProps> = ({
@@ -25,12 +27,29 @@ const MetricCard: React.FC<MetricCardProps> = ({
     color = 'primary',
     subtitle,
     trend,
-    trendValue
+    trendValue,
+    decimalPlaces = 0
 }) => {
-    // Ensure value is properly formatted if it's a number
-    const displayValue = typeof value === 'number' 
-        ? value.toLocaleString() 
-        : value;
+    // Format the value with proper number formatting
+    const formatValue = (val: string | number): string => {
+        if (typeof val === 'number') {
+            return val.toLocaleString('en-US', {
+                minimumFractionDigits: decimalPlaces,
+                maximumFractionDigits: decimalPlaces
+            });
+        }
+        // If it's a string, try to parse it as a number
+        const num = parseFloat(val.replace(/,/g, ''));
+        if (!isNaN(num)) {
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: decimalPlaces,
+                maximumFractionDigits: decimalPlaces
+            });
+        }
+        return val;
+    };
+
+    const displayValue = formatValue(value);
 
     return (
         <div className={`metric-card metric-${color}`}>
