@@ -3,16 +3,17 @@
 .metric-card {
     background: white;
     border-radius: 12px;
-    padding: 24px 28px;
+    padding: 20px 22px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
     border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
-    min-height: 100px;
+    min-height: 90px;
+    max-width: 100%;
 }
 
 /* Subtle accent line at the top */
@@ -22,15 +23,15 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 4px;
+    height: 3px;
     border-radius: 12px 12px 0 0;
     opacity: 0;
     transition: opacity 0.3s ease;
 }
 
 .metric-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
     border-color: #c8d6d0;
 }
 
@@ -113,20 +114,20 @@
 }
 
 .metric-icon {
-    width: 60px;
-    height: 60px;
-    min-width: 60px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 14px;
-    font-size: 1.8rem;
+    border-radius: 12px;
+    font-size: 1.4rem;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .metric-card:hover .metric-icon {
-    transform: scale(1.05) rotate(-2deg);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .metric-icon i {
@@ -140,35 +141,40 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    overflow: hidden;
 }
 
 .metric-value-wrapper {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .metric-value {
-    font-size: 2.4rem;
-    font-weight: 800;
+    font-size: 1.6rem;
+    font-weight: 700;
     color: #1a1a2e;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .metric-trend {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.8rem;
+    gap: 3px;
+    font-size: 0.7rem;
     font-weight: 600;
-    padding: 3px 12px;
+    padding: 2px 10px;
     border-radius: 20px;
     background: #f1f3f5;
     color: #4a4a6a;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .metric-trend-up {
@@ -187,34 +193,37 @@
 }
 
 .metric-trend i {
-    font-size: 0.75rem;
+    font-size: 0.65rem;
 }
 
 .metric-title {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
+    gap: 4px;
+    font-size: 0.72rem;
     color: #6b7280;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     font-weight: 600;
 }
 
 .metric-title-icon {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     flex-shrink: 0;
     color: #1d9e75;
 }
 
 .metric-title-text {
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .metric-subtitle {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     color: #9ca3af;
-    margin-top: 2px;
+    margin-top: 1px;
 }
 
 /* ---------- Loading Skeleton ---------- */
@@ -230,7 +239,7 @@
 
 .metric-card.skeleton .metric-value {
     width: 60%;
-    height: 32px;
+    height: 24px;
     background: #e5e7eb;
     border-radius: 4px;
     animation: pulse 1.5s ease-in-out infinite;
@@ -249,58 +258,29 @@
 
 @media (max-width: 1200px) {
     .metric-value {
-        font-size: 2rem;
+        font-size: 1.4rem;
     }
 }
 
 @media (max-width: 1024px) {
     .metric-card {
-        padding: 20px 22px;
-    }
-
-    .metric-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        font-size: 1.5rem;
-    }
-
-    .metric-value {
-        font-size: 1.8rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .metric-card {
-        padding: 16px 18px;
-        gap: 14px;
+        padding: 18px 20px;
         min-height: 80px;
     }
 
     .metric-icon {
-        width: 46px;
-        height: 46px;
-        min-width: 46px;
-        font-size: 1.3rem;
-        border-radius: 12px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        font-size: 1.2rem;
     }
 
     .metric-value {
-        font-size: 1.6rem;
-    }
-
-    .metric-title {
-        font-size: 0.75rem;
-        letter-spacing: 0.4px;
-    }
-
-    .metric-trend {
-        font-size: 0.7rem;
-        padding: 2px 10px;
+        font-size: 1.3rem;
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
     .metric-card {
         padding: 14px 16px;
         gap: 12px;
@@ -308,15 +288,15 @@
     }
 
     .metric-icon {
-        width: 40px;
-        height: 40px;
-        min-width: 40px;
-        font-size: 1.1rem;
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        font-size: 1rem;
         border-radius: 10px;
     }
 
     .metric-value {
-        font-size: 1.4rem;
+        font-size: 1.2rem;
     }
 
     .metric-value-wrapper {
@@ -334,7 +314,45 @@
     }
 
     .metric-subtitle {
-        font-size: 0.7rem;
+        font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .metric-card {
+        padding: 12px 14px;
+        gap: 10px;
+        min-height: 60px;
+    }
+
+    .metric-icon {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        font-size: 0.9rem;
+        border-radius: 8px;
+    }
+
+    .metric-value {
+        font-size: 1rem;
+    }
+
+    .metric-value-wrapper {
+        gap: 4px;
+    }
+
+    .metric-trend {
+        font-size: 0.55rem;
+        padding: 1px 6px;
+    }
+
+    .metric-title {
+        font-size: 0.6rem;
+        letter-spacing: 0.2px;
+    }
+
+    .metric-subtitle {
+        font-size: 0.6rem;
     }
 }
 
