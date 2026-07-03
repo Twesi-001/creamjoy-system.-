@@ -1,4 +1,3 @@
-
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -19,7 +18,6 @@ import {
     BatchAPI,
     OrderAPI,
     DeliveryAPI,
-    InventoryAPI,
     CreditAPI,
     CustomerAPI,
     ProductAPI,
@@ -67,7 +65,6 @@ interface Delivery {
     status: string;
     order_id: number;
 }
-
 
 interface CreditSummary {
     total_outstanding: number;
@@ -146,12 +143,10 @@ const Dashboard: React.FC = () => {
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
 
-    // Helper function to format date to YYYY-MM-DD
     const formatDate = (date: Date): string => {
         return date.toISOString().split('T')[0];
     };
 
-    // Helper function to get last 7 days
     const getLast7Days = useCallback((): string[] => {
         const dates: string[] = [];
         for (let i = 6; i >= 0; i -= 1) {
@@ -162,15 +157,14 @@ const Dashboard: React.FC = () => {
         return dates;
     }, []);
 
-    // Helper function to format date for display
     const formatDateDisplay = (dateStr: string): string => {
         if (!dateStr) return '';
         try {
             const date = new Date(dateStr);
-            return date.toLocaleDateString('en-UG', { 
-                day: '2-digit', 
-                month: 'short', 
-                year: 'numeric' 
+            return date.toLocaleDateString('en-UG', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
             });
         } catch {
             return dateStr;
@@ -197,7 +191,6 @@ const Dashboard: React.FC = () => {
                 batchesRes,
                 ordersRes,
                 deliveriesRes,
-,
                 creditRes,
                 customersRes,
                 productsRes,
@@ -206,7 +199,6 @@ const Dashboard: React.FC = () => {
                 BatchAPI.getAll(),
                 OrderAPI.getAll(),
                 DeliveryAPI.getAll(),
-                InventoryAPI.getAll(),
                 CreditAPI.getSummary(),
                 CustomerAPI.getAll(),
                 ProductAPI.getAll(),
@@ -221,28 +213,22 @@ const Dashboard: React.FC = () => {
             const products = (productsRes?.data || []) as unknown as Product[];
             const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            // Get today's date in YYYY-MM-DD format
             const today = formatDate(new Date());
 
-            // Calculate today's batches - handle different date formats
             const todayBatches = batches.filter((batch: Batch) => {
-                // Handle batch_date which might be in different formats
                 if (!batch.batch_date) return false;
                 try {
                     const batchDate = new Date(batch.batch_date);
-                    const formattedBatchDate = formatDate(batchDate);
-                    return formattedBatchDate === today;
+                    return formatDate(batchDate) === today;
                 } catch {
                     return false;
                 }
             }).length;
 
-            // Calculate pending deliveries
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
             ).length;
 
-            // Calculate low stock items
             const lowStockItemsList = rawMaterials.filter(
                 (item: RawMaterial) => item.current_stock <= item.minimum_stock
             );
@@ -267,11 +253,9 @@ const Dashboard: React.FC = () => {
                 totalRevenue
             });
 
-            // Set recent data
             setRecentBatches(batches.slice(0, 10));
             setLowStockItems(lowStockItemsList);
 
-            // Prepare chart data - Bar chart for batches (last 7 days)
             const last7Days: string[] = getLast7Days();
             const dailyBatches: DailyBatch[] = last7Days.map((date: string) => ({
                 date,
@@ -298,7 +282,6 @@ const Dashboard: React.FC = () => {
                 ]
             });
 
-            // Prepare revenue chart data - Line chart for revenue trend (last 7 days)
             const dailyRevenue = last7Days.map((date: string) => {
                 const dayOrders = orders.filter((order: Order) => {
                     if (!order.order_date) return false;
@@ -325,8 +308,7 @@ const Dashboard: React.FC = () => {
                     }
                 ]
             });
-        } catch (error) {
-            console.error('Error fetching dashboard data:', error);
+        } catch {
             setError('Unable to load dashboard data right now. Please try again.');
         } finally {
             setLoading(false);
@@ -481,34 +463,30 @@ const Dashboard: React.FC = () => {
                         <p>All items are well stocked</p>
                     </div>
                 ) : (
-                    <div className="low-stock-grid">
-                        {lowStockItems.map((item) => (
-                            <div key={item.material_id} className="low-stock-card">
-                                <div className="low-stock-icon">
-                                    <i className="bi bi-box-seam" />
-                                </div>
-                                <div className="low-stock-info">
-                                    <h4>{item.material_name}</h4>
-                                    <div className="low-stock-details">
-                                        <span>
-                                            Current: <strong>{item.current_stock}</strong> {item.unit}
-                                        </span>
-                                        <span className="min-stock">
-                                            Min: {item.minimum_stock} {item.unit}
-                                        </span>
-                                    </div>
-                                    <div className="stock-bar">
-                                        <div
-                                            className="stock-bar-fill"
-                                            style={{
-                                                width: `${Math.min((item.current_stock / item.minimum_stock) * 100, 100)}%`
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <table className="low-stock-table">
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Unit</th>
+                                <th>Current Stock</th>
+                                <th>Min Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {lowStockItems.map((item) => (
+                                <tr key={item.material_id}>
+                                    <td><strong>{item.material_name}</strong></td>
+                                    <td>{item.unit}</td>
+                                    <td className="stock-critical">{item.current_stock}</td>
+                                    <td>{item.minimum_stock}</td>
+                                    <td>
+                                        <span className="badge badge-danger">Critical</span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 )}
             </div>
 
