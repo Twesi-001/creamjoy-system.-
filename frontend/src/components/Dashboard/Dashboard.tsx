@@ -1,3 +1,5 @@
+/* eslint-disable no-empty-pattern */
+
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -143,6 +145,7 @@ const Dashboard: React.FC = () => {
     const [lowStockItems, setLowStockItems] = useState<RawMaterial[]>([]);
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
+    const [] = useState<number>(0);
 
     // Helper to parse date string like "03 Jul 2026" to Date object
     const parseBatchDate = (dateStr: string): Date | null => {
@@ -358,8 +361,28 @@ const Dashboard: React.FC = () => {
         }
     }, []);
 
+    // ✅ Fetch data on mount
     useEffect(() => {
         fetchDashboardData();
+    }, [fetchDashboardData]);
+
+    // ✅ Option 4: Auto-refresh when page gets focus
+    useEffect(() => {
+        const handleFocus = () => {
+            console.log('🔄 Dashboard refreshed on focus');
+            fetchDashboardData();
+        };
+        window.addEventListener('focus', handleFocus);
+        return () => window.removeEventListener('focus', handleFocus);
+    }, [fetchDashboardData]);
+
+    // ✅ Optional: Refresh every 30 seconds (optional)
+    useEffect(() => {
+        const interval = setInterval(() => {
+            fetchDashboardData();
+        }, 30000); // Refresh every 30 seconds
+        
+        return () => clearInterval(interval);
     }, [fetchDashboardData]);
 
     const handleRetry = (): void => {
