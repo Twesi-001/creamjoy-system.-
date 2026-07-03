@@ -146,15 +146,36 @@ const Dashboard: React.FC = () => {
     const [chartData, setChartData] = useState<ChartData | null>(null);
     const [revenueChartData, setRevenueChartData] = useState<ChartData | null>(null);
 
+    // Helper function to format date to YYYY-MM-DD
+    const formatDate = (date: Date): string => {
+        return date.toISOString().split('T')[0];
+    };
+
+    // Helper function to get last 7 days
     const getLast7Days = useCallback((): string[] => {
         const dates: string[] = [];
         for (let i = 6; i >= 0; i -= 1) {
             const date = new Date();
             date.setDate(date.getDate() - i);
-            dates.push(date.toISOString().split('T')[0]);
+            dates.push(formatDate(date));
         }
         return dates;
     }, []);
+
+    // Helper function to format date for display
+    const formatDateDisplay = (dateStr: string): string => {
+        if (!dateStr) return '';
+        try {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-UG', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+        } catch {
+            return dateStr;
+        }
+    };
 
     const getStatusBadgeClass = useCallback((status: string): string => {
         const statusMap: Record<string, string> = {
@@ -176,6 +197,7 @@ const Dashboard: React.FC = () => {
                 batchesRes,
                 ordersRes,
                 deliveriesRes,
+,
                 creditRes,
                 customersRes,
                 productsRes,
@@ -194,24 +216,37 @@ const Dashboard: React.FC = () => {
             const batches = (batchesRes?.data || []) as Batch[];
             const orders = (ordersRes?.data || []) as unknown as Order[];
             const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
-            const credit = (creditRes?.data || { total_outstanding: 0 }) as unknown as CreditSummary;
-            const customers = (customersRes?.data || []) as unknown as CustomerData[];
+            const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
+            const customers = (customersRes?.data || []) as CustomerData[];
             const products = (productsRes?.data || []) as unknown as Product[];
-            const rawMaterials = (rawMaterialsRes?.data || []) as unknown as RawMaterial[];
+            const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
 
-            const today = new Date().toISOString().split('T')[0];
+            // Get today's date in YYYY-MM-DD format
+            const today = formatDate(new Date());
 
-            const todayBatches = batches.filter(
-                (batch: Batch) => batch.batch_date === today
-            ).length;
+            // Calculate today's batches - handle different date formats
+            const todayBatches = batches.filter((batch: Batch) => {
+                // Handle batch_date which might be in different formats
+                if (!batch.batch_date) return false;
+                try {
+                    const batchDate = new Date(batch.batch_date);
+                    const formattedBatchDate = formatDate(batchDate);
+                    return formattedBatchDate === today;
+                } catch {
+                    return false;
+                }
+            }).length;
 
+            // Calculate pending deliveries
             const pendingDeliveries = deliveries.filter(
                 (delivery: Delivery) => delivery.status === 'pending'
             ).length;
 
-            const lowStock = rawMaterials.filter(
+            // Calculate low stock items
+            const lowStockItemsList = rawMaterials.filter(
                 (item: RawMaterial) => item.current_stock <= item.minimum_stock
-            ).length;
+            );
+            const lowStock = lowStockItemsList.length;
 
             const totalOrders = orders.length;
             const totalCustomers = customers.length;
@@ -232,17 +267,27 @@ const Dashboard: React.FC = () => {
                 totalRevenue
             });
 
-            setRecentBatches(batches.slice(0, 5));
-            setLowStockItems(rawMaterials.filter((item: RawMaterial) => item.current_stock <= item.minimum_stock));
+            // Set recent data
+            setRecentBatches(batches.slice(0, 10));
+            setLowStockItems(lowStockItemsList);
 
+            // Prepare chart data - Bar chart for batches (last 7 days)
             const last7Days: string[] = getLast7Days();
             const dailyBatches: DailyBatch[] = last7Days.map((date: string) => ({
                 date,
-                count: batches.filter((batch: Batch) => batch.batch_date === date).length
+                count: batches.filter((batch: Batch) => {
+                    if (!batch.batch_date) return false;
+                    try {
+                        const batchDate = new Date(batch.batch_date);
+                        return formatDate(batchDate) === date;
+                    } catch {
+                        return false;
+                    }
+                }).length
             }));
 
             setChartData({
-                labels: dailyBatches.map((d: DailyBatch) => d.date),
+                labels: dailyBatches.map((d: DailyBatch) => formatDateDisplay(d.date)),
                 datasets: [
                     {
                         label: 'Batches Produced',
@@ -253,13 +298,22 @@ const Dashboard: React.FC = () => {
                 ]
             });
 
+            // Prepare revenue chart data - Line chart for revenue trend (last 7 days)
             const dailyRevenue = last7Days.map((date: string) => {
-                const dayOrders = orders.filter((order: Order) => order.order_date === date);
+                const dayOrders = orders.filter((order: Order) => {
+                    if (!order.order_date) return false;
+                    try {
+                        const orderDate = new Date(order.order_date);
+                        return formatDate(orderDate) === date;
+                    } catch {
+                        return false;
+                    }
+                });
                 return dayOrders.reduce((sum: number, order: Order) => sum + (order.total_amount || 0), 0);
             });
 
             setRevenueChartData({
-                labels: last7Days,
+                labels: last7Days.map((d: string) => formatDateDisplay(d)),
                 datasets: [
                     {
                         label: 'Revenue (UGX)',
@@ -271,7 +325,8 @@ const Dashboard: React.FC = () => {
                     }
                 ]
             });
-        } catch {
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
             setError('Unable to load dashboard data right now. Please try again.');
         } finally {
             setLoading(false);
@@ -337,6 +392,12 @@ const Dashboard: React.FC = () => {
                     value={metrics.lowStock}
                     icon="bi bi-exclamation-triangle"
                     color="danger"
+                />
+                <MetricCard
+                    title="Total Revenue"
+                    value={`UGX ${metrics.totalRevenue.toLocaleString()}`}
+                    icon="bi bi-cash-stack"
+                    color="success"
                 />
                 <MetricCard
                     title="Credit Outstanding"
@@ -471,7 +532,7 @@ const Dashboard: React.FC = () => {
                             {recentBatches.map((batch: Batch) => (
                                 <tr key={batch.batch_id}>
                                     <td>{batch.batch_number}</td>
-                                    <td>{batch.batch_date}</td>
+                                    <td>{formatDateDisplay(batch.batch_date)}</td>
                                     <td>{batch.total_units || 0}</td>
                                     <td>
                                         <span className={`badge ${getStatusBadgeClass(batch.status)}`}>
