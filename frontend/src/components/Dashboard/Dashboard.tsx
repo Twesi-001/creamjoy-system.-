@@ -308,7 +308,8 @@ const Dashboard: React.FC = () => {
                     }
                 ]
             });
-        } catch {
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
             setError('Unable to load dashboard data right now. Please try again.');
         } finally {
             setLoading(false);
@@ -338,7 +339,7 @@ const Dashboard: React.FC = () => {
         <div className="dashboard">
             <div className="dashboard-header">
                 <h1>Dashboard</h1>
-                <p>Welcome to the CreamJoy Management System</p>
+                <p className="dashboard-welcome">Welcome to the CreamJoy Management System</p>
             </div>
 
             {error && (
@@ -377,13 +378,13 @@ const Dashboard: React.FC = () => {
                 />
                 <MetricCard
                     title="Total Revenue"
-                    value={`UGX ${metrics.totalRevenue.toLocaleString()}`}
+                    value={metrics.totalRevenue}
                     icon="bi bi-cash-stack"
                     color="success"
                 />
                 <MetricCard
                     title="Credit Outstanding"
-                    value={`UGX ${metrics.creditOutstanding.toLocaleString()}`}
+                    value={metrics.creditOutstanding}
                     icon="bi bi-wallet2"
                     color="info"
                 />
