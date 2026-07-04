@@ -1,7 +1,7 @@
 from flask import Flask
 from flask_cors import CORS
-from backend.app.config import Config
-from backend.app.database import execute_query
+from app.config import Config  # ✅ Changed from backend.app.config to app.config
+from app.database import execute_query  # ✅ Changed from backend.app.database to app.database
 from dotenv import load_dotenv
 import os
 
