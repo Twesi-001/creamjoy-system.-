@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/immutability */
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CreditAPI } from '../../api/api';
 import './CreditList.css';
 
@@ -35,6 +37,7 @@ const formatDate = (value: string): string => {
 };
 
 const CreditList: React.FC = () => {
+    const navigate = useNavigate();
     const [credits, setCredits] = useState<Credit[]>([]);
     const [summary, setSummary] = useState<CreditSummary>({ total_outstanding: 0, count: 0 });
     const [loading, setLoading] = useState(true);
@@ -62,6 +65,10 @@ const CreditList: React.FC = () => {
         }
     };
 
+    const handleAddCredit = () => {
+        navigate('/credit/new');
+    };
+
     const outstandingCount = credits.filter((c) => c.status !== 'paid').length;
 
     const renderStatusBadge = (status: string) => {
@@ -84,10 +91,16 @@ const CreditList: React.FC = () => {
                     </h1>
                     <p className="page-subtitle">Track customer balances and outstanding payments.</p>
                 </div>
-                <button className="btn-refresh" onClick={fetchData} disabled={loading} aria-label="Refresh credit accounts">
-                    <i className={`bi bi-arrow-repeat ${loading ? 'spin' : ''}`} aria-hidden="true"></i>
-                    Refresh
-                </button>
+                <div className="header-actions">
+                    <button className="btn-primary" onClick={handleAddCredit}>
+                        <i className="bi bi-plus-lg" aria-hidden="true"></i>
+                        New Credit
+                    </button>
+                    <button className="btn-refresh" onClick={fetchData} disabled={loading} aria-label="Refresh credit accounts">
+                        <i className={`bi bi-arrow-repeat ${loading ? 'spin' : ''}`} aria-hidden="true"></i>
+                        Refresh
+                    </button>
+                </div>
             </div>
 
             <div className="summary-cards">
@@ -144,6 +157,10 @@ const CreditList: React.FC = () => {
                 <div className="state-panel">
                     <i className="bi bi-wallet2" aria-hidden="true"></i>
                     <p>No credit accounts recorded yet.</p>
+                    <button className="btn-primary" onClick={handleAddCredit} style={{ marginTop: '1rem' }}>
+                        <i className="bi bi-plus-lg" aria-hidden="true"></i>
+                        Create First Credit Account
+                    </button>
                 </div>
             )}
 

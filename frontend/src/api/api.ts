@@ -380,6 +380,14 @@ export const CreditAPI = {
         api.get('/credit-accounts'),
     getSummary: (): Promise<{ data: { total_outstanding: number; count: number } }> =>
         api.get('/credit-accounts/summary'),
+    create: (data: { 
+        customer_id: number; 
+        amount_ugx: number; 
+        status?: string; 
+        notes?: string;
+        amount_paid_ugx?: number;
+    }): Promise<{ data: { message: string; data: CreditData } }> =>
+        api.post('/credit-accounts', data),
 };
 
 // ============ SUPPLIER API ============

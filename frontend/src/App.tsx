@@ -25,6 +25,7 @@ import Layout from './components/Layout/Layout';
 import AdminDashboard from './components/Admin/AdminDashboard';
 import ChangePassword from './components/Auth/ChangePassword';
 import NotFoundPage from './components/NotFoundPage';
+import CreditForm from './components/CreditAccounts/CreditForm';
 
 const App: React.FC = () => {
     return (
@@ -144,6 +145,14 @@ const App: React.FC = () => {
                         <PrivateRoute>
                             <Layout>
                                 <DeliveryForm />
+                            </Layout>
+                        </PrivateRoute>
+                    } />
+
+                    <Route path="/credit/new" element={
+                        <PrivateRoute>
+                            <Layout>
+                                <CreditForm />
                             </Layout>
                         </PrivateRoute>
                     } />
