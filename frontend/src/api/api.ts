@@ -187,10 +187,15 @@ export interface CreditData {
 // Delivery types
 export interface DeliveryData {
     delivery_id: number;
+    order_id?: number;
     customer_name: string;
     staff_name: string;
+    staff_id?: number;
     delivery_date: string;
     status: 'pending' | 'dispatched' | 'delivered';
+    notes?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 // Password types
@@ -317,8 +322,22 @@ export const StaffAPI = {
 export const DeliveryAPI = {
     getAll: (): Promise<{ data: DeliveryData[] }> =>
         api.get('/deliveries'),
+    getOne: (id: number): Promise<{ data: DeliveryData }> =>
+        api.get(`/deliveries/${id}`),
+    create: (data: {
+        order_id: number;
+        staff_id?: number;
+        delivery_date: string;
+        status?: string;
+        notes?: string;
+    }): Promise<{ data: ApiResponse }> =>
+        api.post('/deliveries', data),
     updateStatus: (id: number, status: string): Promise<{ data: ApiResponse }> =>
         api.put(`/deliveries/${id}/status`, { status }),
+    update: (id: number, data: Partial<DeliveryData>): Promise<{ data: ApiResponse }> =>
+        api.put(`/deliveries/${id}`, data),
+    delete: (id: number): Promise<{ data: ApiResponse }> =>
+        api.delete(`/deliveries/${id}`),
     getAudit: (): Promise<{ data: DeliveryData[] }> =>
         api.get('/deliveries/audit'),
 };

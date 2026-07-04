@@ -2,6 +2,8 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import ErrorBoundary from './components/ErrorBoundary';
+import DeliveryForm from './components/Deliveries/DeliveryForm';
+
 
 // Components
 import Dashboard from './components/Dashboard/Dashboard';
@@ -137,6 +139,14 @@ const App: React.FC = () => {
                     } />
                     <Route path="*" element={<Navigate to="/" replace />} />
                     <Route path="*" element={<NotFoundPage />} />
+
+                    <Route path="/deliveries/new" element={
+                        <PrivateRoute>
+                            <Layout>
+                                <DeliveryForm />
+                            </Layout>
+                        </PrivateRoute>
+                    } />
                 </Routes>
             </Router>
         </ErrorBoundary>
