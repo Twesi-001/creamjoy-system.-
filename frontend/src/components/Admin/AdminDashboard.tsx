@@ -446,20 +446,56 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
-    const formatLastLogin = (dateString: string): string => {
-        if (!dateString) return 'Never logged in';
-        try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch {
-            return 'Never logged in';
-        }
-    };
+   const formatLastLogin = (dateString: string | null): string => {
+    if (!dateString) return 'Never logged in';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'Never logged in';
+        
+        // Format for Uganda time (UTC+3)
+        return date.toLocaleString('en-UG', {
+            timeZone: 'Africa/Kampala',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    } catch {
+        return 'Never logged in';
+    }
+};
+const getTimeAgo = (dateString: string | null): string => {
+    if (!dateString) return 'Never logged in';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'Never logged in';
+        
+        const now = new Date();
+        const diffMs = now.getTime() - date.getTime();
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+        if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+        if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        
+        // For older dates, show the full date
+        return date.toLocaleString('en-UG', {
+            timeZone: 'Africa/Kampala',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch {
+        return 'Never logged in';
+    }
+};
 
     const formatPhone = (phone: string): string => {
         return phone || 'Not provided';
@@ -924,12 +960,12 @@ const AdminDashboard: React.FC = () => {
                                                 {formatPhone(user.phone)}
                                             </div>
                                         </td>
-                                        <td data-label="Last Login">
-                                            <div className="login-cell">
-                                                <i className="bi bi-clock"></i>
-                                                {formatLastLogin(user.last_login)}
-                                            </div>
-                                        </td>
+                                       <td data-label="Last Login">
+    <div className="login-cell" title={formatLastLogin(user.last_login)}>
+        <i className="bi bi-clock"></i>
+        {getTimeAgo(user.last_login)}
+    </div>
+</td>
                                         <td data-label="Actions">
                                             <div className="action-buttons">
                                                 <button 
