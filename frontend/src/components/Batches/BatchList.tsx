@@ -1,4 +1,3 @@
-
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -46,7 +45,6 @@ const formatDateOnly = (dateString: string): string => {
         return dateString;
     }
 };
-
 
 const BatchList: React.FC = () => {
     const [batches, setBatches] = useState<Batch[]>([]);
@@ -177,16 +175,16 @@ const BatchList: React.FC = () => {
                         <tbody>
                             {batches.map((batch) => (
                                 <tr key={batch.batch_id}>
-                                    <td><strong>{batch.batch_number}</strong></td>
-                                    <td>{formatDateOnly(batch.batch_date)}</td>
-                                    <td>{batch.total_units || 0}</td>
-                                    <td>{batch.supervisor_name || 'N/A'}</td>
-                                    <td>
+                                    <td data-label="Batch #"><strong>{batch.batch_number}</strong></td>
+                                    <td data-label="Date">{formatDateOnly(batch.batch_date)}</td>
+                                    <td data-label="Total Units">{batch.total_units || 0}</td>
+                                    <td data-label="Supervisor">{batch.supervisor_name || 'N/A'}</td>
+                                    <td data-label="Status">
                                         <span className={`badge ${getStatusBadgeClass(batch.status)}`}>
                                             {batch.status || 'pending'}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <button
                                             className="btn-sm btn-view"
                                             onClick={() => handleViewBatch(batch.batch_id)}

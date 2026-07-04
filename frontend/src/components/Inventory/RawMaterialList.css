@@ -113,6 +113,7 @@
     box-shadow: 0 2px 8px rgba(29, 158, 117, 0.25);
     white-space: nowrap;
     flex-shrink: 0;
+    min-height: 44px;
 }
 
 .btn-primary:hover {
@@ -140,6 +141,7 @@
     font-size: 0.92rem;
     cursor: pointer;
     transition: background 0.2s ease;
+    min-height: 44px;
 }
 
 .btn-secondary:hover {
@@ -240,47 +242,6 @@
 
 .data-table tbody tr:last-child td {
     border-bottom: none;
-}
-
-/* Column Widths */
-.data-table th:first-child,
-.data-table td:first-child {
-    width: 18%;
-}
-
-.data-table th:nth-child(2),
-.data-table td:nth-child(2) {
-    width: 8%;
-}
-
-.data-table th:nth-child(3),
-.data-table td:nth-child(3) {
-    width: 13%;
-}
-
-.data-table th:nth-child(4),
-.data-table td:nth-child(4) {
-    width: 10%;
-}
-
-.data-table th:nth-child(5),
-.data-table td:nth-child(5) {
-    width: 10%;
-}
-
-.data-table th:nth-child(6),
-.data-table td:nth-child(6) {
-    width: 15%;
-}
-
-.data-table th:nth-child(7),
-.data-table td:nth-child(7) {
-    width: 10%;
-}
-
-.data-table th:nth-child(8),
-.data-table td:nth-child(8) {
-    width: 16%;
 }
 
 /* Status Badges */
@@ -567,7 +528,8 @@
     padding: 10px 14px;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    min-height: 44px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     font-family: inherit;
     background: #fafbfc;
@@ -607,8 +569,15 @@
     min-height: 48px;
 }
 
-/* Responsive */
+/* ============================================
+   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE
+   ============================================ */
+
 @media (max-width: 1024px) {
+    .raw-material-list {
+        padding: 20px;
+    }
+
     .data-table th,
     .data-table td {
         padding: 10px 12px;
@@ -663,7 +632,7 @@
         justify-content: center;
     }
 
-    /* Mobile Table */
+    /* Mobile Table - Card View */
     .data-table,
     .data-table thead,
     .data-table tbody,
@@ -679,22 +648,31 @@
 
     .data-table tbody tr {
         display: block;
-        padding: 12px 0;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    .data-table tbody tr:last-child {
-        border-bottom: none;
+    .data-table tbody tr:hover {
+        background: #fafbfc;
     }
 
     .data-table td {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 6px 12px;
-        border-bottom: none;
-        font-size: 0.85rem;
+        padding: 6px 0;
+        border: none;
+        border-bottom: 1px solid #f1f3f5;
         gap: 12px;
+        font-size: 0.85rem;
+    }
+
+    .data-table td:last-child {
+        border-bottom: none;
     }
 
     .data-table td::before {
@@ -783,12 +761,16 @@
 
     .data-table td {
         font-size: 0.8rem;
-        padding: 5px 10px;
+        padding: 4px 0;
     }
 
     .data-table td::before {
         font-size: 0.65rem;
         min-width: 70px;
+    }
+
+    .data-table tbody tr {
+        padding: 10px 12px;
     }
 
     .btn-sm {
@@ -799,5 +781,70 @@
 
     .btn-sm i {
         font-size: 0.75rem;
+    }
+
+    .form-group input,
+    .form-group select {
+        font-size: 1rem;
+        min-height: 40px;
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .raw-material-list {
+        padding: 8px;
+    }
+
+    .page-header {
+        padding: 10px 12px;
+    }
+
+    .header-text h1 {
+        font-size: 1rem;
+    }
+
+    .data-table td {
+        font-size: 0.75rem;
+        padding: 3px 0;
+    }
+
+    .data-table td::before {
+        font-size: 0.6rem;
+        min-width: 60px;
+    }
+
+    .data-table tbody tr {
+        padding: 8px 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        font-size: 0.8rem;
+        min-height: 36px;
+        padding: 8px 12px;
+    }
+
+    .btn-sm {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .spin,
+    .spinner-small {
+        animation: none;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        transition: none;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: none;
     }
 }

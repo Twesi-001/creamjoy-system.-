@@ -15,7 +15,7 @@
     transition: transform 0.3s ease;
 }
 
-/* ✅ Mobile: Sidebar hidden by default, slides in */
+/* Mobile: Sidebar hidden by default, slides in */
 @media (max-width: 768px) {
     .sidebar {
         top: 55px;
@@ -85,18 +85,19 @@
     border-radius: 10px;
 }
 
-.user-avatar {
+.sidebar-user-avatar {
     font-size: 1.8rem;
+    flex-shrink: 0;
 }
 
-.user-info {
+.sidebar-user-info {
     display: flex;
     flex-direction: column;
     flex: 1;
     min-width: 0;
 }
 
-.user-name {
+.sidebar-user-name {
     font-size: 0.85rem;
     font-weight: 600;
     color: #fff;
@@ -105,7 +106,7 @@
     text-overflow: ellipsis;
 }
 
-.user-role {
+.sidebar-user-role {
     font-size: 0.6rem;
     padding: 2px 10px;
     border-radius: 20px;
@@ -123,11 +124,11 @@
         margin: 0 10px 12px;
     }
 
-    .user-avatar {
+    .sidebar-user-avatar {
         font-size: 1.5rem;
     }
 
-    .user-name {
+    .sidebar-user-name {
         font-size: 0.8rem;
     }
 }
@@ -163,6 +164,7 @@
     border-radius: 8px;
     transition: all 0.3s;
     font-size: 0.85rem;
+    min-height: 44px;
 }
 
 .sidebar-link:hover {
@@ -196,6 +198,7 @@
         padding: 7px 10px;
         font-size: 0.8rem;
         gap: 10px;
+        min-height: 40px;
     }
 
     .link-icon {
@@ -250,4 +253,30 @@
 
 .sidebar::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: none;
+    }
+
+    .sidebar-link {
+        transition: none;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transform: none;
+        display: none;
+    }
+
+    .sidebar.open {
+        display: flex;
+    }
 }

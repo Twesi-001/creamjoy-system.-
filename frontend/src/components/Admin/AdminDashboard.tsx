@@ -894,43 +894,43 @@ const AdminDashboard: React.FC = () => {
                             ) : (
                                 users.map((user) => (
                                     <tr key={user.staff_id} className={user.status === 'suspended' ? 'suspended-row' : ''}>
-                                        <td>
+                                        <td data-label="User">
                                             <div className="user-name-cell">
                                                 <i className="bi bi-person"></i>
                                                 <span className="user-name">{user.name}</span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Email">
                                             <div className="email-cell">
                                                 <i className="bi bi-envelope"></i>
                                                 {user.email}
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Role">
                                             <span className={`badge ${getRoleBadgeClass(user.role)}`}>
                                                 <i className={getRoleIcon(user.role)}></i>
                                                 {user.role}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span className={`badge ${getStatusBadgeClass(user.status)}`}>
                                                 <i className={getStatusIcon(user.status)}></i>
                                                 {user.status}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Phone">
                                             <div className="phone-cell">
                                                 <i className="bi bi-telephone"></i>
                                                 {formatPhone(user.phone)}
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Last Login">
                                             <div className="login-cell">
                                                 <i className="bi bi-clock"></i>
                                                 {formatLastLogin(user.last_login)}
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <div className="action-buttons">
                                                 <button 
                                                     className="btn-sm btn-edit"
@@ -978,4 +978,3 @@ const AdminDashboard: React.FC = () => {
 };
 
 export default AdminDashboard;
-

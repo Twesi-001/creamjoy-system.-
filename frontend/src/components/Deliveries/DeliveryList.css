@@ -287,7 +287,9 @@
     color: #C53030;
 }
 
-/* ---------- Responsive ---------- */
+/* ============================================
+   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE
+   ============================================ */
 
 @media (max-width: 768px) {
     .delivery-list {
@@ -319,6 +321,11 @@
         border-radius: 10px;
         margin-bottom: 12px;
         padding: 8px 4px;
+        background: white;
+    }
+
+    .data-table tr:hover {
+        background: #fafbfc;
     }
 
     .data-table td {
@@ -329,6 +336,7 @@
         padding: 8px 12px;
         border-bottom: 1px solid #F1F3F5;
         text-align: right;
+        font-size: 0.85rem;
     }
 
     .data-table td:last-child {
@@ -343,9 +351,137 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
         text-align: left;
+        flex-shrink: 0;
+        min-width: 80px;
     }
 
     .action-cell {
         justify-content: flex-end;
+        width: 100%;
+    }
+
+    .status-select {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        min-height: 36px;
+    }
+
+    .row-feedback {
+        font-size: 0.72rem;
+        padding: 3px 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .delivery-list {
+        padding: 12px;
+    }
+
+    .data-table td {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+
+    .data-table td::before {
+        font-size: 0.65rem;
+        min-width: 70px;
+    }
+
+    .data-table tr {
+        padding: 6px 2px;
+    }
+
+    .status-select {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+        min-height: 32px;
+    }
+
+    .action-cell {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
+    .badge {
+        font-size: 0.6rem;
+        padding: 2px 8px;
+    }
+
+    .summary-chip {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+    }
+
+    .header-text h1 {
+        font-size: 1.3rem;
+    }
+
+    .page-subtitle {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .delivery-list {
+        padding: 8px;
+    }
+
+    .data-table td {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+    }
+
+    .data-table td::before {
+        font-size: 0.6rem;
+        min-width: 60px;
+    }
+
+    .data-table tr {
+        padding: 4px 2px;
+    }
+
+    .status-select {
+        font-size: 0.68rem;
+        padding: 3px 6px;
+        min-height: 28px;
+        min-width: 80px;
+    }
+
+    .badge {
+        font-size: 0.55rem;
+        padding: 1px 6px;
+    }
+
+    .action-cell {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .row-feedback {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        justify-content: center;
+    }
+
+    .header-text h1 {
+        font-size: 1.1rem;
+    }
+
+    .summary-chip {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .spin {
+        animation: none;
+    }
+
+    .btn-retry {
+        transition: none;
     }
 }

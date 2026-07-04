@@ -93,7 +93,6 @@ const SupplierList: React.FC = () => {
             ...prev,
             [name]: value
         }));
-        // Clear error for this field when user types
         if (formErrors[name as keyof FormData]) {
             setFormErrors((prev) => ({
                 ...prev,
@@ -133,7 +132,6 @@ const SupplierList: React.FC = () => {
             });
             setFormErrors({});
             await fetchSuppliers();
-            // Auto-dismiss success message after 5 seconds
             setTimeout(() => setSuccessMessage(''), 5000);
         } catch (err: unknown) {
             const errorMessage = err && typeof err === 'object' && 'response' in err 
@@ -466,37 +464,37 @@ const SupplierList: React.FC = () => {
                         ) : (
                             suppliers.map((supplier) => (
                                 <tr key={supplier.supplier_id}>
-                                    <td>
+                                    <td data-label="Supplier">
                                         <div className="supplier-name-cell">
                                             <i className="bi bi-building"></i>
                                             <span className="supplier-name">{supplier.supplier_name}</span>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Contact">
                                         <div className="contact-cell">
                                             <i className="bi bi-person-badge"></i>
                                             {formatValue(supplier.contact_person)}
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Phone">
                                         <div className="phone-cell">
                                             <i className="bi bi-telephone"></i>
                                             {formatValue(supplier.phone)}
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Email">
                                         <div className="email-cell">
                                             <i className="bi bi-envelope"></i>
                                             {formatValue(supplier.email)}
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Location">
                                         <div className="location-cell">
                                             <i className="bi bi-geo-alt"></i>
                                             {formatValue(supplier.location)}
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div className="action-buttons">
                                             <button 
                                                 className="btn-sm btn-edit"
@@ -527,4 +525,3 @@ const SupplierList: React.FC = () => {
 };
 
 export default SupplierList;
-

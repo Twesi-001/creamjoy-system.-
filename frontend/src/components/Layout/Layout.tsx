@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Header from './Header';
 import Sidebar from './Sidebar';
+import './Layout.css';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -9,11 +10,11 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
 
-    const toggleSidebar = () => {
+    const toggleSidebar = (): void => {
         setSidebarOpen((prev) => !prev);
     };
 
-    const closeSidebar = () => {
+    const closeSidebar = (): void => {
         setSidebarOpen(false);
     };
 
@@ -29,4 +30,3 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 };
 
 export default Layout;
-

@@ -1,5 +1,5 @@
 .header {
-    background: var(--primary);
+    background: var(--primary, #1d9e75);
     color: white;
     padding: 0 20px;
     height: 60px;
@@ -32,10 +32,17 @@
     padding: 6px;
     line-height: 1;
     border-radius: 6px;
+    min-height: 44px;
+    min-width: 44px;
 }
 
 .menu-toggle:hover {
     background: rgba(255, 255, 255, 0.12);
+}
+
+.menu-toggle:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
 }
 
 .header-logo {
@@ -108,10 +115,16 @@
     transition: all 0.2s;
     font-size: 0.85rem;
     font-weight: 600;
+    min-height: 36px;
 }
 
 .logout-btn:hover {
     background: rgba(255, 255, 255, 0.25);
+}
+
+.logout-btn:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
 }
 
 .change-password-btn {
@@ -127,6 +140,8 @@
     cursor: pointer;
     transition: all 0.2s;
     font-size: 1rem;
+    min-width: 34px;
+    min-height: 34px;
 }
 
 .change-password-btn:hover {
@@ -134,12 +149,14 @@
     transform: scale(1.08);
 }
 
-.menu-toggle:focus-visible,
-.change-password-btn:focus-visible,
-.logout-btn:focus-visible {
+.change-password-btn:focus-visible {
     outline: 2px solid white;
     outline-offset: 2px;
 }
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
 
 @media (max-width: 768px) {
     .header {
@@ -150,6 +167,8 @@
     .menu-toggle {
         display: flex;
         font-size: 1.3rem;
+        min-height: 40px;
+        min-width: 40px;
     }
 
     .header-logo {
@@ -177,6 +196,7 @@
     .logout-btn {
         font-size: 0.7rem;
         padding: 4px 10px;
+        min-height: 32px;
     }
 
     .logout-btn span {
@@ -191,6 +211,8 @@
         width: 30px;
         height: 30px;
         font-size: 0.85rem;
+        min-width: 30px;
+        min-height: 30px;
     }
 }
 
@@ -206,6 +228,9 @@
 
     .menu-toggle {
         font-size: 1.1rem;
+        min-height: 36px;
+        min-width: 36px;
+        padding: 4px;
     }
 
     .header-date {
@@ -224,12 +249,28 @@
     .logout-btn {
         font-size: 0.6rem;
         padding: 3px 8px;
+        min-height: 28px;
+        min-width: 28px;
     }
 
     .change-password-btn {
         width: 26px;
         height: 26px;
         font-size: 0.7rem;
+        min-width: 26px;
+        min-height: 26px;
     }
 }
 
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .change-password-btn,
+    .logout-btn,
+    .menu-toggle {
+        transition: none;
+    }
+
+    .change-password-btn:hover {
+        transform: none;
+    }
+}

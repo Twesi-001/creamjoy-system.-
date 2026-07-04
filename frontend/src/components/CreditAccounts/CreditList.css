@@ -68,9 +68,11 @@
 
 /* ---------- Summary Stat Cards ---------- */
 
+/* auto-fit lets the grid reflow smoothly across tablet/laptop widths
+   instead of jumping hard from 3 columns to 1 at a single breakpoint */
 .summary-cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -295,10 +297,6 @@
         padding: 16px;
     }
 
-    .summary-cards {
-        grid-template-columns: 1fr;
-    }
-
     .page-header {
         flex-direction: column;
         align-items: stretch;
@@ -306,6 +304,12 @@
 
     .btn-refresh {
         justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .summary-cards {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -358,7 +362,12 @@
         text-align: left;
     }
 
-    .amount-cell {
+    /* Specificity fix: .data-table td (0,1,1) previously beat .amount-cell (0,1,0),
+       so the intended flex-end alignment was silently overridden by space-between,
+       scattering the icon + number apart on high-balance rows. Matching specificity
+       here (and grouping icon+value visually via gap) restores the intended layout. */
+    .data-table td.amount-cell {
         justify-content: flex-end;
+        gap: 6px;
     }
 }

@@ -106,6 +106,7 @@
     cursor: pointer;
     transition: all 0.25s ease;
     box-shadow: 0 2px 8px rgba(29, 158, 117, 0.25);
+    min-height: 44px;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -143,6 +144,7 @@
     font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s ease;
+    min-height: 44px;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -169,6 +171,7 @@
     font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s ease;
+    min-height: 44px;
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -309,7 +312,8 @@
     padding: 11px 16px 11px 40px;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    min-height: 44px;
     transition: all 0.3s ease;
     background: #fafbfc;
 }
@@ -648,7 +652,8 @@
     padding: 10px 14px;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    min-height: 44px;
     transition: all 0.25s ease;
     font-family: inherit;
     background: #fafbfc;
@@ -834,6 +839,7 @@
     .btn-primary {
         padding: 8px 16px;
         font-size: 0.85rem;
+        min-height: 38px;
     }
 
     .products-grid {
@@ -896,6 +902,64 @@
     .search-input {
         padding: 10px 14px 10px 36px;
         font-size: 0.9rem;
+        min-height: 40px;
+    }
+}
+
+@media (max-width: 360px) {
+    .product-list {
+        padding: 8px;
+    }
+
+    .page-header {
+        padding: 10px 12px;
+    }
+
+    .page-header h1 {
+        font-size: 1rem;
+    }
+
+    .product-card {
+        padding: 10px 12px;
+        min-height: 80px;
+        gap: 10px;
+    }
+
+    .product-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 0.95rem;
+    }
+
+    .product-name {
+        font-size: 0.85rem;
+    }
+
+    .product-size {
+        font-size: 0.65rem;
+        padding: 2px 8px;
+    }
+
+    .product-price {
+        font-size: 0.8rem;
+    }
+
+    .btn-sm {
+        font-size: 0.7rem;
+        min-height: 30px;
+        padding: 4px 8px;
+    }
+
+    .btn-primary {
+        font-size: 0.75rem;
+        min-height: 34px;
+        padding: 6px 12px;
+    }
+
+    .stat-badge {
+        font-size: 0.65rem;
+        padding: 3px 8px;
     }
 }
 
@@ -920,4 +984,3 @@
         transform: none;
     }
 }
-

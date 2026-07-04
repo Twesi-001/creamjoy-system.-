@@ -413,7 +413,24 @@
     font-size: 0.85rem;
 }
 
+/* ---------- iOS zoom fix: inputs need >=16px on iOS Safari ---------- */
+@supports (-webkit-touch-callout: none) {
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .product-select,
+    .quantity-input {
+        font-size: max(16px, 0.95rem);
+    }
+}
+
 /* ---------- Responsive ---------- */
+
+@media (max-width: 1024px) {
+    .batch-form {
+        padding: 20px;
+    }
+}
 
 @media (max-width: 768px) {
     .batch-form {
@@ -454,7 +471,7 @@
     }
 
     .product-row {
-        grid-template-columns: 1fr 1fr 44px;
+        grid-template-columns: 2fr 1fr 44px;
         gap: 8px;
     }
 
@@ -471,6 +488,12 @@
 @media (max-width: 480px) {
     .batch-form {
         padding: 12px;
+    }
+
+    .header-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1.05rem;
     }
 
     .header-text h1 {

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 import React, { useState, useEffect, useMemo } from 'react';
 import { DeliveryAPI } from '../../api/api';
 import './DeliveryList.css';

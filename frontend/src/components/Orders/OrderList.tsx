@@ -1,8 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { OrderAPI, type OrderData } from '../../api/api';
 import './OrderList.css';
-
 
 const paymentMethodLabels: Record<string, string> = {
     cash: 'Cash',
@@ -153,18 +153,18 @@ const OrderList: React.FC = () => {
                                 const badge = getPaymentBadge(order.payment_status || 'pending');
                                 return (
                                     <tr key={order.order_id}>
-                                        <td><strong>#{order.order_id}</strong></td>
-                                        <td>{order.customer_name}</td>
-                                        <td>{formatDate(order.order_date)}</td>
-                                        <td>{formatUgx(order.total_amount)}</td>
-                                        <td>{formatPaymentMethod(order.payment_method)}</td>
-                                        <td>
+                                        <td data-label="Order #"><strong>#{order.order_id}</strong></td>
+                                        <td data-label="Customer">{order.customer_name}</td>
+                                        <td data-label="Date">{formatDate(order.order_date)}</td>
+                                        <td data-label="Total">{formatUgx(order.total_amount)}</td>
+                                        <td data-label="Payment">{formatPaymentMethod(order.payment_method)}</td>
+                                        <td data-label="Status">
                                             <span className={`badge ${badge.className}`}>
                                                 <i className={`bi ${badge.icon}`} aria-hidden="true"></i>
                                                 {order.payment_status}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <button
                                                 className="btn-icon btn-icon-view"
                                                 onClick={() => navigate(`/orders/${order.order_id}`)}
@@ -186,4 +186,3 @@ const OrderList: React.FC = () => {
 };
 
 export default OrderList;
-

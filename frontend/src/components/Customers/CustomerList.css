@@ -39,6 +39,7 @@
     border-radius: 12px;
     color: white;
     font-size: 1.4rem;
+    flex-shrink: 0;
 }
 
 .page-header h1 {
@@ -104,14 +105,16 @@
     outline: none;
     background: transparent;
     color: #1a1a2e;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    /* iOS zoom fix */
+    min-height: 44px;
 }
 
 .search-bar input::placeholder {
     color: #8a8aaa;
 }
 
-/* Modal Overlay */
+/* Modal */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -228,7 +231,9 @@
     border-radius: 8px;
     background: #fafbfc;
     padding: 10px 14px;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    /* iOS zoom fix */
+    min-height: 44px;
     color: #1a1a2e;
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -245,6 +250,7 @@
 .form-group textarea {
     resize: vertical;
     min-height: 80px;
+    font-size: 1rem;
 }
 
 .form-actions {
@@ -459,6 +465,13 @@
         justify-content: space-between;
     }
 
+    /* Header icon scaling */
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+
     .modal-content {
         padding: 20px;
         margin: 10px;
@@ -535,7 +548,72 @@
         font-size: 1.2rem;
     }
 
+    /* Header icon scales down further */
+    .header-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+    }
+
     .modal-content {
         padding: 16px;
+    }
+
+    .search-bar input {
+        font-size: 1rem;
+        min-height: 40px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        font-size: 1rem;
+        min-height: 40px;
+    }
+
+    .data-table td {
+        font-size: 0.8rem;
+        padding: 6px 8px;
+    }
+
+    .data-table td::before {
+        font-size: 0.65rem;
+        min-width: 70px;
+    }
+}
+
+@media (max-width: 360px) {
+    .customer-list {
+        padding: 8px;
+    }
+
+    .page-header {
+        padding: 10px 12px;
+    }
+
+    .page-header h1 {
+        font-size: 1rem;
+    }
+
+    .header-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+    }
+
+    .data-table td {
+        font-size: 0.75rem;
+        padding: 4px 6px;
+    }
+
+    .data-table td::before {
+        font-size: 0.6rem;
+        min-width: 60px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        font-size: 0.8rem;
+        min-height: 36px;
+        padding: 8px 12px;
     }
 }

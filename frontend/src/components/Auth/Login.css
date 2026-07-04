@@ -39,9 +39,11 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
     background: linear-gradient(160deg, var(--primary-darker) 0%, var(--primary) 55%, var(--primary-dark) 100%);
     padding: 24px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-y: auto;
 }
 
 /* Authentication card */
@@ -53,6 +55,7 @@
     max-width: 420px;
     box-shadow: var(--shadow-card);
     animation: slideUp 0.5s ease-out;
+    margin: auto;
 }
 
 @keyframes slideUp {
@@ -164,6 +167,13 @@
     outline: 2px solid transparent;
 }
 
+/* iOS zoom fix: inputs need >=16px font-size or Safari zooms in on focus */
+@supports (-webkit-touch-callout: none) {
+    .form-group input {
+        font-size: max(16px, 0.95rem);
+    }
+}
+
 /* ---------- Error Alert ---------- */
 
 .login-error {
@@ -214,6 +224,7 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     margin-top: 6px;
     letter-spacing: 0.3px;
+    min-height: 48px;
 }
 
 .login-btn:hover:not(:disabled) {
@@ -289,6 +300,10 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 480px) {
+    .login-container {
+        padding: 16px;
+    }
+
     .login-box {
         padding: 32px 22px 26px;
         border-radius: var(--radius-md);
@@ -305,9 +320,39 @@
     }
 }
 
+@media (max-width: 360px) {
+    .login-container {
+        padding: 10px;
+    }
+
+    .login-box {
+        padding: 26px 16px 20px;
+    }
+}
+
 @media (min-width: 768px) {
     .login-box {
         max-width: 440px;
         padding: 48px 44px 36px;
+    }
+}
+
+/* Short/landscape phones: allow the card to sit near the top and scroll
+   instead of being force-centered and clipped */
+@media (max-height: 500px) and (orientation: landscape) {
+    .login-container {
+        align-items: flex-start;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .login-header {
+        margin-bottom: 18px;
+    }
+
+    .login-icon {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 8px;
     }
 }

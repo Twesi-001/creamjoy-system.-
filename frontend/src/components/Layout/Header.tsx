@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
@@ -27,7 +28,6 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, isSidebarOpen }) => {
         if (userStr && isMounted.current) {
             try {
                 const parsed: User = JSON.parse(userStr);
-                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setUserName(parsed.name || 'John Doe');
                 setUserRole(parsed.role || 'Manager');
             } catch (e) {
@@ -73,7 +73,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, isSidebarOpen }) => {
     };
 
     return (
-        <header className="header">
+        <header className="header" role="banner">
             <div className="header-left">
                 {isMobile && (
                     <button
@@ -119,4 +119,3 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, isSidebarOpen }) => {
 };
 
 export default Header;
-

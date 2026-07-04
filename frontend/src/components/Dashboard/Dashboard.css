@@ -411,7 +411,10 @@
     }
 }
 
-/* Responsive Design */
+/* ============================================
+   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE ON MOBILE
+   ============================================ */
+
 @media (max-width: 1024px) {
     .dashboard {
         padding: 20px;
@@ -469,47 +472,116 @@
         font-size: 0.95rem;
     }
 
+    /* ============================================
+       MOBILE CARD VIEW - ALL COLUMNS VISIBLE
+       ============================================ */
+    
+    /* Low Stock Table - Mobile Card View */
     .low-stock-table,
-    .recent-table {
-        font-size: 0.8rem;
+    .low-stock-table thead,
+    .low-stock-table tbody,
+    .low-stock-table tr,
+    .low-stock-table th,
+    .low-stock-table td {
+        display: block;
     }
 
-    .low-stock-table th,
-    .low-stock-table td,
+    .low-stock-table thead {
+        display: none;
+    }
+
+    .low-stock-table tbody tr {
+        display: block;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .low-stock-table tbody tr:hover {
+        background: #fafbfc;
+    }
+
+    .low-stock-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border: none;
+        border-bottom: 1px solid #f1f3f5;
+        gap: 12px;
+        font-size: 0.85rem;
+    }
+
+    .low-stock-table td:last-child {
+        border-bottom: none;
+    }
+
+    .low-stock-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        flex-shrink: 0;
+        min-width: 80px;
+    }
+
+    /* Recent Table - Mobile Card View */
+    .recent-table,
+    .recent-table thead,
+    .recent-table tbody,
+    .recent-table tr,
     .recent-table th,
     .recent-table td {
-        padding: 8px 10px;
+        display: block;
     }
 
-    /* Mobile Table: Hide less important columns */
-    .low-stock-table th:not(:first-child):not(:nth-child(3)),
-    .low-stock-table td:not(:first-child):not(:nth-child(3)) {
+    .recent-table thead {
         display: none;
     }
 
-    .low-stock-table th:first-child,
-    .low-stock-table td:first-child {
-        width: 50%;
+    .recent-table tbody tr {
+        display: block;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    .low-stock-table th:nth-child(3),
-    .low-stock-table td:nth-child(3) {
-        width: 50%;
+    .recent-table tbody tr:hover {
+        background: #fafbfc;
     }
 
-    .recent-table th:not(:first-child):not(:nth-child(2)),
-    .recent-table td:not(:first-child):not(:nth-child(2)) {
-        display: none;
+    .recent-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border: none;
+        border-bottom: 1px solid #f1f3f5;
+        gap: 12px;
+        font-size: 0.85rem;
     }
 
-    .recent-table th:first-child,
-    .recent-table td:first-child {
-        width: 50%;
+    .recent-table td:last-child {
+        border-bottom: none;
     }
 
-    .recent-table th:nth-child(2),
-    .recent-table td:nth-child(2) {
-        width: 50%;
+    .recent-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        flex-shrink: 0;
+        min-width: 80px;
     }
 
     .error-message {
@@ -561,16 +633,22 @@
         font-size: 0.9rem;
     }
 
-    .low-stock-table,
-    .recent-table {
-        font-size: 0.75rem;
+    /* Mobile Card View - Small Screens */
+    .low-stock-table td,
+    .recent-table td {
+        font-size: 0.8rem;
+        padding: 4px 0;
     }
 
-    .low-stock-table th,
-    .low-stock-table td,
-    .recent-table th,
-    .recent-table td {
-        padding: 6px 8px;
+    .low-stock-table td::before,
+    .recent-table td::before {
+        font-size: 0.65rem;
+        min-width: 70px;
+    }
+
+    .low-stock-table tbody tr,
+    .recent-table tbody tr {
+        padding: 10px 12px;
     }
 
     .badge {
@@ -590,6 +668,42 @@
 
     .last-refresh {
         font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .dashboard {
+        padding: 8px;
+    }
+
+    .dashboard-header {
+        padding: 10px 12px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 1rem;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .low-stock-table td,
+    .recent-table td {
+        font-size: 0.75rem;
+        padding: 3px 0;
+    }
+
+    .low-stock-table td::before,
+    .recent-table td::before {
+        font-size: 0.6rem;
+        min-width: 60px;
+    }
+
+    .low-stock-table tbody tr,
+    .recent-table tbody tr {
+        padding: 8px 10px;
     }
 }
 
