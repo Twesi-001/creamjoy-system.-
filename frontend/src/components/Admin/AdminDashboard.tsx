@@ -117,7 +117,6 @@ const AdminDashboard: React.FC = () => {
                 AdminAPI.getStats()
             ]);
             
-            // ✅ DEBUG LOGS
             console.log('🔍 Users API Response:', usersRes);
             console.log('🔍 Users data:', usersRes.data);
             if (usersRes.data && usersRes.data.length > 0) {
@@ -189,9 +188,9 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
-    async function handleSubmit(e: React.FormEvent) {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
+        
         if (!validateForm()) {
             return;
         }
@@ -199,7 +198,7 @@ const AdminDashboard: React.FC = () => {
         setLoading(true);
         setError('');
         setSuccessMessage('');
-
+        
         try {
             const userData = {
                 name: formData.name,
@@ -236,7 +235,7 @@ const AdminDashboard: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    }
+    };
 
     const handleEdit = (user: User) => {
         setEditingUser(user);
@@ -457,7 +456,9 @@ const AdminDashboard: React.FC = () => {
     const formatLastLogin = (dateString: string | null): string => {
         if (!dateString) return 'Never logged in';
         try {
-            const date = new Date(dateString);
+            const parsed = Date.parse(dateString);
+            if (isNaN(parsed)) return 'Never logged in';
+            const date = new Date(parsed);
             if (isNaN(date.getTime())) return 'Never logged in';
             
             return date.toLocaleString('en-UG', {
@@ -475,11 +476,11 @@ const AdminDashboard: React.FC = () => {
     };
 
     const getTimeAgo = (dateString: string | null): string => {
-        console.log('📅 getTimeAgo called with:', dateString);
         if (!dateString) return 'Never logged in';
         try {
-            const date = new Date(dateString);
-            console.log('📅 Parsed date:', date);
+            const parsed = Date.parse(dateString);
+            if (isNaN(parsed)) return 'Never logged in';
+            const date = new Date(parsed);
             if (isNaN(date.getTime())) return 'Never logged in';
             
             const now = new Date();
