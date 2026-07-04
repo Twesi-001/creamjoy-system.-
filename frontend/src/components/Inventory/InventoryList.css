@@ -437,7 +437,7 @@
 }
 
 /* ============================================
-   RESPONSIVE DESIGN - MOBILE CARD VIEW WITH RIGHT ALIGNMENT
+   RESPONSIVE DESIGN - MOBILE CARD VIEW WITH LEFT ALIGNMENT
    ============================================ */
 
 @media (max-width: 768px) {
@@ -473,7 +473,7 @@
         align-items: flex-start;
     }
 
-    /* Mobile Table - Card View with Right Alignment */
+    /* Mobile Table - Card View with Left Alignment */
     .data-table,
     .data-table thead,
     .data-table tbody,
@@ -503,14 +503,14 @@
 
     .data-table td {
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
         padding: 6px 0;
         border: none;
         border-bottom: 1px solid #f1f3f5;
         gap: 12px;
         font-size: 0.85rem;
-        text-align: right;
+        text-align: left;
     }
 
     .data-table td:last-child {
@@ -530,7 +530,7 @@
     }
 
     .data-table td .badge {
-        margin-left: auto;
+        margin-left: 0;
     }
 
     .stat-pill {
@@ -651,5 +651,21 @@
 
     .btn-primary:hover:not(:disabled) {
         transform: none;
+    }
+}
+
+/* ============================================
+   MOBILE VIEW - LEFT ALIGNMENT OVERRIDE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Target the td elements directly with high specificity */
+    .inventory-list .data-table tbody tr td {
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+    
+    .inventory-list .data-table tbody tr td .badge {
+        margin-left: 0 !important;
     }
 }
