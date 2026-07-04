@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/immutability */
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { DeliveryAPI } from '../../api/api';
 import './DeliveryList.css';
 
@@ -33,6 +34,7 @@ const formatDeliveryDate = (value: string): string => {
 };
 
 const DeliveryList: React.FC = () => {
+    const navigate = useNavigate();
     const [deliveries, setDeliveries] = useState<Delivery[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
@@ -112,6 +114,10 @@ const DeliveryList: React.FC = () => {
         };
     }, [deliveries]);
 
+    const handleAddDelivery = () => {
+        navigate('/deliveries/new');
+    };
+
     return (
         <div className="delivery-list">
             <div className="page-header">
@@ -123,23 +129,30 @@ const DeliveryList: React.FC = () => {
                     <p className="page-subtitle">Track customer deliveries and update their status.</p>
                 </div>
 
-                {!loading && !error && deliveries.length > 0 && (
-                    <div className="delivery-summary">
-                        <span className="summary-chip chip-warning">
-                            <i className="bi bi-clock-history" aria-hidden="true"></i>
-                            {summary.pending} Pending
-                        </span>
-                        <span className="summary-chip chip-info">
-                            <i className="bi bi-send-check" aria-hidden="true"></i>
-                            {summary.dispatched} Dispatched
-                        </span>
-                        <span className="summary-chip chip-success">
-                            <i className="bi bi-check-circle" aria-hidden="true"></i>
-                            {summary.delivered} Delivered
-                        </span>
-                    </div>
-                )}
+                <div className="header-actions">
+                    <button className="btn-primary" onClick={handleAddDelivery}>
+                        <i className="bi bi-plus-lg" aria-hidden="true"></i>
+                        New Delivery
+                    </button>
+                </div>
             </div>
+
+            {!loading && !error && deliveries.length > 0 && (
+                <div className="delivery-summary">
+                    <span className="summary-chip chip-warning">
+                        <i className="bi bi-clock-history" aria-hidden="true"></i>
+                        {summary.pending} Pending
+                    </span>
+                    <span className="summary-chip chip-info">
+                        <i className="bi bi-send-check" aria-hidden="true"></i>
+                        {summary.dispatched} Dispatched
+                    </span>
+                    <span className="summary-chip chip-success">
+                        <i className="bi bi-check-circle" aria-hidden="true"></i>
+                        {summary.delivered} Delivered
+                    </span>
+                </div>
+            )}
 
             {loading && (
                 <div className="state-panel">
@@ -163,6 +176,10 @@ const DeliveryList: React.FC = () => {
                 <div className="state-panel">
                     <i className="bi bi-truck" aria-hidden="true"></i>
                     <p>No deliveries recorded yet.</p>
+                    <button className="btn-primary" onClick={handleAddDelivery}>
+                        <i className="bi bi-plus-lg" aria-hidden="true"></i>
+                        Create First Delivery
+                    </button>
                 </div>
             )}
 
