@@ -55,6 +55,10 @@ const CreditList: React.FC = () => {
                 CreditAPI.getAll(),
                 CreditAPI.getSummary()
             ]);
+            
+            // ADD THIS DEBUG LOG
+            console.log('📋 Credits fetched:', accountsRes.data);
+            
             setCredits(accountsRes.data || []);
             setSummary(summaryRes.data || { total_outstanding: 0, count: 0 });
         } catch (err) {

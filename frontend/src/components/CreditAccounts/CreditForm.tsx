@@ -94,8 +94,17 @@ const CreditForm: React.FC = () => {
             return;
         }
 
+        // ADD DEBUG LOG
+        console.log('📤 Submitting credit data:', {
+            customer_id: formData.customer_id,
+            amount_ugx: formData.amount_ugx,
+            status: formData.status,
+            notes: formData.notes,
+            amount_paid_ugx: formData.amount_paid_ugx
+        });
+
         try {
-            await CreditAPI.create({
+            const response = await CreditAPI.create({
                 customer_id: formData.customer_id,
                 amount_ugx: formData.amount_ugx,
                 status: formData.status,
@@ -103,13 +112,16 @@ const CreditForm: React.FC = () => {
                 amount_paid_ugx: formData.amount_paid_ugx
             });
 
+            // ADD DEBUG LOG
+            console.log('✅ Server response:', response);
+
             setSuccessMessage('Credit account created successfully!');
             setTimeout(() => {
                 navigate('/credit');
             }, 1500);
         } catch (err) {
             const apiError = err as ApiError;
-            console.error('Error creating credit account:', err);
+            console.error('❌ Error creating credit account:', err);
             setError(apiError.response?.data?.error || 'Failed to create credit account. Please try again.');
         } finally {
             setSubmitting(false);
