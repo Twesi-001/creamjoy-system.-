@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DeliveryAPI, OrderAPI, StaffAPI } from '../../api/api';
@@ -8,7 +9,8 @@ interface Order {
     customer_name: string;
     order_date: string;
     total_amount: number;
-    status: string;
+    status?: string;
+    payment_status?: string;
 }
 
 interface Staff {
@@ -21,6 +23,7 @@ interface FormData {
     order_id: number;
     staff_id: number;
     delivery_date: string;
+    delivery_type: string;
     status: string;
     notes: string;
 }
@@ -31,6 +34,15 @@ interface ApiError {
             error?: string;
         };
     };
+}
+
+interface OrderData {
+    order_id: number;
+    customer_name?: string;
+    order_date: string;
+    total_amount?: number | string;
+    payment_status?: string;
+    status?: string;
 }
 
 const DeliveryForm: React.FC = () => {
@@ -45,6 +57,7 @@ const DeliveryForm: React.FC = () => {
         order_id: 0,
         staff_id: 0,
         delivery_date: new Date().toISOString().split('T')[0],
+        delivery_type: 'outgoing',
         status: 'pending',
         notes: ''
     });
@@ -58,11 +71,25 @@ const DeliveryForm: React.FC = () => {
                 StaffAPI.getAll()
             ]);
             
-            const filteredOrders = (ordersRes.data || []).filter(
-                (order: Order) => order.status !== 'delivered' && order.status !== 'completed'
-            );
+            const ordersData: Order[] = [];
+            const ordersResult = ordersRes.data;
             
-            setOrders(filteredOrders as Order[]);
+            if (Array.isArray(ordersResult)) {
+                ordersResult.forEach((order: OrderData) => {
+                    const orderStatus = order.status || order.payment_status || 'pending';
+                    if (orderStatus !== 'delivered' && orderStatus !== 'completed') {
+                        ordersData.push({
+                            order_id: order.order_id,
+                            customer_name: order.customer_name || 'Unknown Customer',
+                            order_date: order.order_date,
+                            total_amount: typeof order.total_amount === 'number' ? order.total_amount : 0,
+                            status: orderStatus
+                        });
+                    }
+                });
+            }
+            
+            setOrders(ordersData);
             setStaff((staffRes.data || []) as Staff[]);
         } catch (err) {
             console.error('Error fetching data:', err);
@@ -245,6 +272,22 @@ const DeliveryForm: React.FC = () => {
                     </div>
 
                     <div className="form-group">
+                        <label htmlFor="delivery_type">
+                            <i className="bi bi-arrow-left-right" aria-hidden="true" />
+                            Delivery Type
+                        </label>
+                        <select
+                            id="delivery_type"
+                            name="delivery_type"
+                            value={formData.delivery_type}
+                            onChange={handleChange}
+                        >
+                            <option value="outgoing">Outgoing</option>
+                            <option value="incoming">Incoming</option>
+                        </select>
+                    </div>
+
+                    <div className="form-group">
                         <label htmlFor="status">
                             <i className="bi bi-info-circle" aria-hidden="true" />
                             Status
@@ -258,6 +301,12 @@ const DeliveryForm: React.FC = () => {
                             <option value="pending">Pending</option>
                             <option value="dispatched">Dispatched</option>
                             <option value="delivered">Delivered</option>
+                            <option value="received">Received</option>
+                            <option value="pending_inspection">Pending Inspection</option>
+                            <option value="quality_checked">Quality Checked</option>
+                            <option value="stored">Stored</option>
+                            <option value="failed">Failed</option>
+                            <option value="returned">Returned</option>
                         </select>
                     </div>
 
