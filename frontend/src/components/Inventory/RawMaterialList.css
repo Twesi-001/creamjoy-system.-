@@ -570,7 +570,7 @@
 }
 
 /* ============================================
-   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE
+   RESPONSIVE DESIGN - MOBILE CARD VIEW WITH LEFT ALIGNMENT
    ============================================ */
 
 @media (max-width: 1024px) {
@@ -632,7 +632,7 @@
         justify-content: center;
     }
 
-    /* Mobile Table - Card View */
+    /* Mobile Table - Card View with Left Alignment */
     .data-table,
     .data-table thead,
     .data-table tbody,
@@ -662,13 +662,14 @@
 
     .data-table td {
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         align-items: center;
         padding: 6px 0;
         border: none;
         border-bottom: 1px solid #f1f3f5;
         gap: 12px;
         font-size: 0.85rem;
+        text-align: left;
     }
 
     .data-table td:last-child {
@@ -677,13 +678,18 @@
 
     .data-table td::before {
         content: attr(data-label);
-        font-weight: 700;
+        font-weight: 600;
         color: #1a1a2e;
         font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         flex-shrink: 0;
         min-width: 80px;
+        text-align: left;
+    }
+
+    .data-table td .badge {
+        margin-left: 0;
     }
 
     .data-table td:last-child {
@@ -846,5 +852,19 @@
 
     .btn-primary:hover:not(:disabled) {
         transform: none;
+    }
+}
+/* ============================================
+   MOBILE VIEW - LEFT ALIGNMENT OVERRIDE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .raw-material-list .data-table td {
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+    
+    .raw-material-list .data-table td .badge {
+        margin-left: 0 !important;
     }
 }

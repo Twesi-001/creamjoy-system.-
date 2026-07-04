@@ -275,24 +275,13 @@
     margin-right: 6px;
 }
 
-/* ============================================
-   RECENT TABLE - MOBILE CARD VIEW WITH LEFT ALIGNMENT
-   ============================================ */
 .recent-table td {
-    display: flex;
-    justify-content: flex-start;  /* ← Changed from space-between */
-    align-items: center;
-    padding: 6px 0;
-    border: none;
-    border-bottom: 1px solid #f1f3f5;
-    gap: 12px;
-    font-size: 0.85rem;
-    text-align: left;  
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #4a4a6a;
+    vertical-align: middle;
 }
 
-.recent-table td .badge {
-    margin-left: 0;  /* ← Changed from auto */
-}
 .recent-table tbody tr {
     transition: background-color 0.15s ease;
 }
@@ -735,5 +724,30 @@
     .btn-retry {
         animation: none;
         transition: none;
+    }
+}
+/* ============================================
+   MOBILE VIEW - LEFT ALIGNMENT OVERRIDE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Low Stock Table - Left Alignment */
+    .low-stock-table td {
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+    
+    .low-stock-table td .badge {
+        margin-left: 0 !important;
+    }
+    
+    /* Recent Batches Table - Left Alignment */
+    .recent-table td {
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+    
+    .recent-table td .badge {
+        margin-left: 0 !important;
     }
 }
