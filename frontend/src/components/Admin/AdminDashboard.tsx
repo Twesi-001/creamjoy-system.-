@@ -116,7 +116,7 @@ const AdminDashboard: React.FC = () => {
                 AdminAPI.getUsers(),
                 AdminAPI.getStats()
             ]);
-
+            
             // ✅ DEBUG LOGS
             console.log('🔍 Users API Response:', usersRes);
             console.log('🔍 Users data:', usersRes.data);
@@ -124,7 +124,7 @@ const AdminDashboard: React.FC = () => {
                 console.log('🔍 First user:', usersRes.data[0]);
                 console.log('🔍 Admin user:', usersRes.data.find((u: any) => u.email === 'admin@creamjoy.com'));
             }
-
+            
             setUsers(usersRes.data as User[] || []);
             setStats(statsRes.data as StatsResponse || null);
         } catch (err: unknown) {
@@ -154,23 +154,23 @@ const AdminDashboard: React.FC = () => {
 
     const validateForm = (): boolean => {
         const errors: Partial<FormData> = {};
-
+        
         if (!formData.name.trim()) {
             errors.name = 'Full name is required';
         }
-
+        
         if (!formData.email.trim()) {
             errors.email = 'Email is required';
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
             errors.email = 'Please enter a valid email address';
         }
-
+        
         if (!editingUser && !formData.password) {
             errors.password = 'Password is required for new users';
         } else if (formData.password && formData.password.length < 6) {
             errors.password = 'Password must be at least 6 characters';
         }
-
+        
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -189,7 +189,7 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
         if (!validateForm()) {
@@ -236,7 +236,7 @@ const AdminDashboard: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }
 
     const handleEdit = (user: User) => {
         setEditingUser(user);
@@ -283,10 +283,10 @@ const AdminDashboard: React.FC = () => {
     const handleToggleStatusClick = (userId: number, userName: string, currentStatus: string) => {
         const action = currentStatus === 'suspended' ? 'activate' : 'suspend';
         const actionDisplay = action === 'activate' ? 'Activate' : 'Suspend';
-        const message = currentStatus === 'suspended'
+        const message = currentStatus === 'suspended' 
             ? `Are you sure you want to activate "${userName}"?`
             : `Are you sure you want to suspend "${userName}"? Suspended users cannot access the system.`;
-
+        
         setConfirmation({
             isOpen: true,
             title: `${actionDisplay} User`,
@@ -341,9 +341,9 @@ const AdminDashboard: React.FC = () => {
 
     const handlePasswordResetSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
+        
         if (!passwordReset.userId) return;
-
+        
         if (passwordReset.newPassword.length < 6) {
             setPasswordReset((prev) => ({
                 ...prev,
@@ -351,7 +351,7 @@ const AdminDashboard: React.FC = () => {
             }));
             return;
         }
-
+        
         if (passwordReset.newPassword !== passwordReset.confirmPassword) {
             setPasswordReset((prev) => ({
                 ...prev,
@@ -359,7 +359,7 @@ const AdminDashboard: React.FC = () => {
             }));
             return;
         }
-
+        
         setLoading(true);
         try {
             await AdminAPI.resetPassword(passwordReset.userId, passwordReset.newPassword);
@@ -459,8 +459,7 @@ const AdminDashboard: React.FC = () => {
         try {
             const date = new Date(dateString);
             if (isNaN(date.getTime())) return 'Never logged in';
-
-            // Format for Uganda time (UTC+3)
+            
             return date.toLocaleString('en-UG', {
                 timeZone: 'Africa/Kampala',
                 year: 'numeric',
@@ -482,19 +481,18 @@ const AdminDashboard: React.FC = () => {
             const date = new Date(dateString);
             console.log('📅 Parsed date:', date);
             if (isNaN(date.getTime())) return 'Never logged in';
-
+            
             const now = new Date();
             const diffMs = now.getTime() - date.getTime();
             const diffMins = Math.floor(diffMs / 60000);
             const diffHours = Math.floor(diffMs / 3600000);
             const diffDays = Math.floor(diffMs / 86400000);
-
+            
             if (diffMins < 1) return 'Just now';
             if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
             if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
             if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-
-            // For older dates, show the full date
+            
             return date.toLocaleString('en-UG', {
                 timeZone: 'Africa/Kampala',
                 year: 'numeric',
@@ -637,8 +635,8 @@ const AdminDashboard: React.FC = () => {
                                     <i className="bi bi-person"></i>
                                     {editingUser ? 'Edit User' : 'Add New User'}
                                 </h2>
-                                <button
-                                    className="modal-close"
+                                <button 
+                                    className="modal-close" 
                                     onClick={handleCancel}
                                     aria-label="Close form"
                                 >
@@ -795,8 +793,8 @@ const AdminDashboard: React.FC = () => {
                                     <i className={`bi ${confirmation.type === 'danger' ? 'bi-exclamation-triangle' : 'bi-question-circle'}`}></i>
                                     {confirmation.title}
                                 </h2>
-                                <button
-                                    className="modal-close"
+                                <button 
+                                    className="modal-close" 
                                     onClick={handleCancelConfirmation}
                                     aria-label="Close confirmation"
                                 >
@@ -807,8 +805,8 @@ const AdminDashboard: React.FC = () => {
                                 <p>{confirmation.message}</p>
                             </div>
                             <div className="form-actions">
-                                <button
-                                    className={`btn-${confirmation.type === 'danger' ? 'danger' : 'primary'}`}
+                                <button 
+                                    className={`btn-${confirmation.type === 'danger' ? 'danger' : 'primary'}`} 
                                     onClick={confirmation.onConfirm}
                                 >
                                     <i className={`bi ${confirmation.type === 'danger' ? 'bi-exclamation-triangle' : 'bi-check-circle'}`}></i>
@@ -831,8 +829,8 @@ const AdminDashboard: React.FC = () => {
                                     <i className="bi bi-key"></i>
                                     Reset Password
                                 </h2>
-                                <button
-                                    className="modal-close"
+                                <button 
+                                    className="modal-close" 
                                     onClick={handleCancelPasswordReset}
                                     aria-label="Close password reset"
                                 >
@@ -852,7 +850,7 @@ const AdminDashboard: React.FC = () => {
                                         className="field-disabled"
                                     />
                                 </div>
-
+                                
                                 <div className="form-group">
                                     <label htmlFor="newPassword">
                                         <i className="bi bi-key"></i>
@@ -974,13 +972,12 @@ const AdminDashboard: React.FC = () => {
                                         <td data-label="Last Login">
                                             <div className="login-cell" title={formatLastLogin(user.last_login)}>
                                                 <i className="bi bi-clock"></i>
-                                                {console.log('📅 Rendering for', user.name, ':', user.last_login)}
                                                 {getTimeAgo(user.last_login)}
                                             </div>
                                         </td>
                                         <td data-label="Actions">
                                             <div className="action-buttons">
-                                                <button
+                                                <button 
                                                     className="btn-sm btn-edit"
                                                     onClick={() => handleEdit(user)}
                                                     aria-label={`Edit ${user.name}`}
@@ -988,7 +985,7 @@ const AdminDashboard: React.FC = () => {
                                                 >
                                                     <i className="bi bi-pencil-square"></i>
                                                 </button>
-                                                <button
+                                                <button 
                                                     className={`btn-sm ${user.status === 'suspended' ? 'btn-activate' : 'btn-suspend'}`}
                                                     onClick={() => handleToggleStatusClick(user.staff_id, user.name, user.status)}
                                                     aria-label={user.status === 'suspended' ? `Activate ${user.name}` : `Suspend ${user.name}`}
@@ -996,7 +993,7 @@ const AdminDashboard: React.FC = () => {
                                                 >
                                                     <i className={`bi ${user.status === 'suspended' ? 'bi-unlock' : 'bi-lock'}`}></i>
                                                 </button>
-                                                <button
+                                                <button 
                                                     className="btn-sm btn-reset"
                                                     onClick={() => handleResetPasswordClick(user.staff_id, user.name)}
                                                     aria-label={`Reset password for ${user.name}`}
@@ -1004,7 +1001,7 @@ const AdminDashboard: React.FC = () => {
                                                 >
                                                     <i className="bi bi-key"></i>
                                                 </button>
-                                                <button
+                                                <button 
                                                     className="btn-sm btn-delete"
                                                     onClick={() => handleDeleteClick(user.staff_id, user.name)}
                                                     aria-label={`Delete ${user.name}`}
