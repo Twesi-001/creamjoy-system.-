@@ -1,11 +1,10 @@
-
 import jwt
 import datetime
 from flask import request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.routes import api_bp
 from app.config import Config
-from app.database import execute_query, execute_insert
+from app.database import execute_query, execute_insert, execute_update  # Added execute_update
 
 @api_bp.route('/auth/login', methods=['POST'])
 def login():
@@ -17,7 +16,7 @@ def login():
         return jsonify({'error': 'Email and password are required'}), 400
     
     users = execute_query("""
-        SELECT staff_id, name, email, role, password_hash 
+        SELECT staff_id, name, email, role, password_hash, status
         FROM staff 
         WHERE email = %s
     """, (email,))
@@ -30,6 +29,17 @@ def login():
     if user.get('password_hash'):
         if not check_password_hash(user['password_hash'], password):
             return jsonify({'error': 'Invalid email or password'}), 401
+    
+    # Check if user is active
+    if user.get('status') != 'active':
+        return jsonify({'error': 'Account is suspended or inactive'}), 403
+    
+    # ✅ UPDATE last_login
+    execute_update("""
+        UPDATE staff 
+        SET last_login = NOW() 
+        WHERE staff_id = %s
+    """, (user['staff_id'],))
     
     token = jwt.encode({
         'staff_id': user['staff_id'],
