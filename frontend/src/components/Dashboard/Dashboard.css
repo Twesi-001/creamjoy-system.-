@@ -412,7 +412,7 @@
 }
 
 /* ============================================
-   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE ON MOBILE
+   RESPONSIVE DESIGN - MOBILE CARD VIEW WITH RIGHT ALIGNMENT
    ============================================ */
 
 @media (max-width: 1024px) {
@@ -473,10 +473,8 @@
     }
 
     /* ============================================
-       MOBILE CARD VIEW - ALL COLUMNS VISIBLE
+       LOW STOCK TABLE - MOBILE CARD VIEW
        ============================================ */
-    
-    /* Low Stock Table - Mobile Card View */
     .low-stock-table,
     .low-stock-table thead,
     .low-stock-table tbody,
@@ -513,6 +511,7 @@
         border-bottom: 1px solid #f1f3f5;
         gap: 12px;
         font-size: 0.85rem;
+        text-align: right;
     }
 
     .low-stock-table td:last-child {
@@ -528,9 +527,16 @@
         letter-spacing: 0.4px;
         flex-shrink: 0;
         min-width: 80px;
+        text-align: left;
     }
 
-    /* Recent Table - Mobile Card View */
+    .low-stock-table td .badge {
+        margin-left: auto;
+    }
+
+    /* ============================================
+       RECENT TABLE - MOBILE CARD VIEW
+       ============================================ */
     .recent-table,
     .recent-table thead,
     .recent-table tbody,
@@ -567,6 +573,7 @@
         border-bottom: 1px solid #f1f3f5;
         gap: 12px;
         font-size: 0.85rem;
+        text-align: right;
     }
 
     .recent-table td:last-child {
@@ -582,6 +589,11 @@
         letter-spacing: 0.4px;
         flex-shrink: 0;
         min-width: 80px;
+        text-align: left;
+    }
+
+    .recent-table td .badge {
+        margin-left: auto;
     }
 
     .error-message {
@@ -633,7 +645,6 @@
         font-size: 0.9rem;
     }
 
-    /* Mobile Card View - Small Screens */
     .low-stock-table td,
     .recent-table td {
         font-size: 0.8rem;

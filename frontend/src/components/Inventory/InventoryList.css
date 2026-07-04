@@ -22,18 +22,18 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     font-size: 1.8rem;
     margin: 0 0 4px 0;
 }
 
 .page-header-text h1 i {
-    color: var(--primary);
+    color: var(--primary, #1d9e75);
     font-size: 1.5rem;
 }
 
 .page-header-text p {
-    color: var(--text-body);
+    color: var(--text-body, #4a4a6a);
     margin: 0;
 }
 
@@ -95,12 +95,12 @@
     gap: 10px;
     margin: 0;
     font-size: 1.25rem;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     font-weight: 700;
 }
 
 .modal-subtext {
-    color: var(--text-body);
+    color: var(--text-body, #4a4a6a);
     margin-top: 6px;
     margin-bottom: 0;
     font-size: 0.9rem;
@@ -112,10 +112,10 @@
     justify-content: center;
     width: 40px;
     height: 40px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border, #e2e8f0);
     border-radius: 10px;
     background: #f8fafc;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     cursor: pointer;
     transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
     flex-shrink: 0;
@@ -129,13 +129,13 @@
 
 .form-card-header h2 {
     margin: 0;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     font-size: 1.1rem;
 }
 
 .form-card-header p {
     margin: 4px 0 0;
-    color: var(--text-body);
+    color: var(--text-body, #4a4a6a);
     font-size: 0.9rem;
 }
 
@@ -158,24 +158,24 @@
 .form-group label {
     font-weight: 600;
     font-size: 0.85rem;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
 }
 
 .form-group input {
     width: 100%;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border, #e2e8f0);
     border-radius: 12px;
     background: #f8fafc;
     padding: 12px 14px;
     font-size: 1rem;
     min-height: 44px;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .form-group input:focus {
-    border-color: var(--primary);
+    border-color: var(--primary, #1d9e75);
     background: white;
     box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.1);
 }
@@ -208,7 +208,7 @@
 }
 
 .btn-primary {
-    background: var(--primary);
+    background: var(--primary, #1d9e75);
     color: white;
     border: none;
     box-shadow: 0 2px 8px rgba(29, 158, 117, 0.25);
@@ -226,8 +226,8 @@
 
 .btn-secondary {
     background: #f1f3f5;
-    color: var(--text-dark);
-    border: 1px solid var(--border);
+    color: var(--text-dark, #1a1a2e);
+    border: 1px solid var(--border, #e2e8f0);
 }
 
 .btn-secondary:hover {
@@ -238,7 +238,7 @@
 .btn-secondary:focus-visible,
 .btn-icon-close:focus-visible,
 .btn-retry:focus-visible {
-    outline: 2px solid var(--primary-dark);
+    outline: 2px solid var(--primary-dark, #16835f);
     outline-offset: 2px;
 }
 
@@ -281,7 +281,7 @@
     align-items: center;
     gap: 6px;
     background: #f1f8f5;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.85rem;
@@ -290,7 +290,7 @@
 }
 
 .stat-pill i {
-    color: var(--primary);
+    color: var(--primary, #1d9e75);
 }
 
 .stat-pill-warning {
@@ -304,8 +304,9 @@
 .table-container {
     background: white;
     border-radius: 10px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow, 0 1px 3px rgba(0, 0, 0, 0.06));
     overflow-x: auto;
+    border: 1px solid #e2e8f0;
 }
 
 .data-table {
@@ -318,13 +319,13 @@
 .data-table td {
     padding: 12px 15px;
     text-align: left;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border, #e2e8f0);
 }
 
 .data-table th {
     background: #f8f9fa;
     font-weight: 600;
-    color: var(--text-dark);
+    color: var(--text-dark, #1a1a2e);
     white-space: nowrap;
 }
 
@@ -361,10 +362,10 @@
 .state-panel {
     background: white;
     border-radius: 12px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow, 0 1px 3px rgba(0, 0, 0, 0.06));
     text-align: center;
     padding: 50px 20px;
-    color: var(--text-body);
+    color: var(--text-body, #4a4a6a);
 }
 
 .state-panel i {
@@ -390,7 +391,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--primary);
+    background: var(--primary, #1d9e75);
     color: white;
     border: none;
     padding: 8px 18px;
@@ -401,7 +402,7 @@
 }
 
 .btn-retry:hover {
-    background: var(--primary-dark);
+    background: var(--primary-dark, #16835f);
 }
 
 .spin {
@@ -413,7 +414,7 @@
 }
 
 .btn-retry:focus-visible {
-    outline: 2px solid var(--primary-dark);
+    outline: 2px solid var(--primary-dark, #16835f);
     outline-offset: 2px;
 }
 
@@ -436,7 +437,7 @@
 }
 
 /* ============================================
-   RESPONSIVE DESIGN - ALL COLUMNS VISIBLE
+   RESPONSIVE DESIGN - MOBILE CARD VIEW WITH RIGHT ALIGNMENT
    ============================================ */
 
 @media (max-width: 768px) {
@@ -472,7 +473,7 @@
         align-items: flex-start;
     }
 
-    /* Mobile Table - Card View */
+    /* Mobile Table - Card View with Right Alignment */
     .data-table,
     .data-table thead,
     .data-table tbody,
@@ -490,7 +491,7 @@
         display: block;
         padding: 12px 14px;
         margin-bottom: 10px;
-        border: 1px solid var(--border);
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
         background: white;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -509,6 +510,7 @@
         border-bottom: 1px solid #f1f3f5;
         gap: 12px;
         font-size: 0.85rem;
+        text-align: right;
     }
 
     .data-table td:last-child {
@@ -524,11 +526,11 @@
         letter-spacing: 0.4px;
         flex-shrink: 0;
         min-width: 80px;
+        text-align: left;
     }
 
     .data-table td .badge {
-        font-size: 0.65rem;
-        padding: 2px 10px;
+        margin-left: auto;
     }
 
     .stat-pill {
@@ -593,6 +595,11 @@
     .stat-pill {
         font-size: 0.7rem;
         padding: 3px 8px;
+    }
+
+    .badge {
+        font-size: 0.6rem;
+        padding: 2px 8px;
     }
 }
 
