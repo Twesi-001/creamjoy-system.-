@@ -2,7 +2,7 @@
 from flask import request, jsonify
 from app.routes import api_bp
 from app.routes.auth import token_required
-from backend.app.database import execute_query, execute_insert, execute_update
+from app.database import execute_query, execute_insert, execute_update
 
 @api_bp.route('/suppliers', methods=['GET'])
 @token_required

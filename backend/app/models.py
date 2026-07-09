@@ -1,4 +1,4 @@
-from backend.app.database import execute_query, execute_insert, execute_update
+from app.database import execute_query, execute_insert, execute_update
 
 
 class Customer:

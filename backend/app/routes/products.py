@@ -1,7 +1,7 @@
 from flask import request, jsonify
 from app.routes import api_bp
 from app.routes.auth import token_required
-from backend.app.database import execute_query, execute_insert, execute_update
+from app.database import execute_query, execute_insert, execute_update
 import traceback
 
 @api_bp.route('/products', methods=['GET'])

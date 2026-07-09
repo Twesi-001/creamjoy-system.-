@@ -1,6 +1,6 @@
 from flask import request, jsonify
 from app.routes import api_bp
-from backend.app.models import Inventory
+from app.models import Inventory
 from app.routes.auth import token_required
 
 @api_bp.route('/inventory', methods=['GET'])

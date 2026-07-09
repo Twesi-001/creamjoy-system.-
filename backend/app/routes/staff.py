@@ -1,6 +1,6 @@
 from flask import jsonify
 from app.routes import api_bp
-from backend.app.models import Staff
+from app.models import Staff
 from app.routes.auth import token_required
 
 @api_bp.route('/staff', methods=['GET'])

@@ -2,7 +2,7 @@ from flask import request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.routes import api_bp
 from app.routes.auth import token_required, admin_required
-from backend.app.database import execute_query, execute_update
+from app.database import execute_query, execute_update
 
 # ============ CHANGE OWN PASSWORD ============
 @api_bp.route('/auth/change-password', methods=['POST'])
