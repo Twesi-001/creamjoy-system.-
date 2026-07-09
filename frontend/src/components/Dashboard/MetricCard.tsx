@@ -17,7 +17,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
     isCurrency = false
 }) => {
     const formatValue = (val: string | number): string => {
-        // If it's already a string, return as-is (for safety)
+        // If it's already a string, return as-is
         if (typeof val === 'string') {
             return val;
         }

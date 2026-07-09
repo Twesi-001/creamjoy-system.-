@@ -435,20 +435,20 @@ const RawMaterialList: React.FC = () => {
                         <tbody>
                             {materials.map((material) => (
                                 <tr key={material.material_id} className={isLowStock(material) ? 'low-stock-row' : ''}>
-                                    <td><strong>{material.material_name}</strong></td>
-                                    <td>{material.unit}</td>
-                                    <td>UGX {material.cost_per_unit_ugx.toLocaleString()}</td>
-                                    <td>{material.current_stock}</td>
-                                    <td>{material.minimum_stock}</td>
-                                    <td>{material.supplier_id ? getSupplierName(material.supplier_id) : 'N/A'}</td>
-                                    <td>
+                                    <td data-label="Material"><strong>{material.material_name}</strong></td>
+                                    <td data-label="Unit">{material.unit}</td>
+                                    <td data-label="Cost/Unit">UGX {material.cost_per_unit_ugx.toLocaleString()}</td>
+                                    <td data-label="Stock">{material.current_stock}</td>
+                                    <td data-label="Min Stock">{material.minimum_stock}</td>
+                                    <td data-label="Supplier">{material.supplier_id ? getSupplierName(material.supplier_id) : 'N/A'}</td>
+                                    <td data-label="Status">
                                         {isLowStock(material) ? (
                                             <span className="badge badge-danger">Low Stock</span>
                                         ) : (
                                             <span className="badge badge-success">In Stock</span>
                                         )}
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div className="action-buttons">
                                             <button 
                                                 className="btn-sm btn-add"

@@ -2,7 +2,7 @@ from flask import request, jsonify
 from werkzeug.security import generate_password_hash
 from app.routes import api_bp
 from app.routes.auth import token_required, admin_required
-from app.database import execute_query, execute_insert, execute_update
+from backend.app.database import execute_query, execute_insert, execute_update
 
 @api_bp.route('/admin/users', methods=['GET'])
 @token_required

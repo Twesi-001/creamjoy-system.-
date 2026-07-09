@@ -1,5 +1,5 @@
-from app import create_app
-from app.database import execute_query
+from backend.app import create_app
+from backend.app.database import execute_query
 
 def check_users_table():
     app = create_app()

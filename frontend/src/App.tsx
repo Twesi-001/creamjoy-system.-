@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -26,8 +26,19 @@ import AdminDashboard from './components/Admin/AdminDashboard';
 import ChangePassword from './components/Auth/ChangePassword';
 import NotFoundPage from './components/NotFoundPage';
 import CreditForm from './components/CreditAccounts/CreditForm';
+import { startKeepAlive, stopKeepAlive } from './utils/keepAlive';
 
 const App: React.FC = () => {
+     // Start keep-alive when app mounts
+    useEffect(() => {
+        // Start the keep-alive ping
+        startKeepAlive();
+
+        // Stop keep-alive when component unmounts
+        return () => {
+            stopKeepAlive();
+        };
+    }, []);
     return (
         <ErrorBoundary>
             <Router>

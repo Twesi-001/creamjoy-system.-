@@ -1,8 +1,8 @@
 from flask import request, jsonify
 from app.routes import api_bp
 from app.routes.auth import token_required
-from app.database import execute_query, execute_insert, execute_update
-from app.utils import format_uganda_date_short, format_uganda_date_time
+from backend.app.database import execute_query, execute_insert, execute_update
+from backend.app.utils import format_uganda_date_short, format_uganda_date_time
 import traceback
 from datetime import datetime
 

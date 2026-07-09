@@ -240,11 +240,11 @@ const InventoryList: React.FC = () => {
                                     const isLowStock = item.low_stock || item.current_stock <= item.minimum_stock;
                                     return (
                                         <tr key={item.material_id} className={isLowStock ? 'low-stock-row' : ''}>
-                                            <td><strong>{item.material_name}</strong></td>
-                                            <td>{item.unit}</td>
-                                            <td>{item.current_stock}</td>
-                                            <td>{item.minimum_stock}</td>
-                                            <td>
+                                            <td data-label="Material"><strong>{item.material_name}</strong></td>
+                                            <td data-label="Unit">{item.unit}</td>
+                                            <td data-label="Current Stock">{item.current_stock}</td>
+                                            <td data-label="Min Stock">{item.minimum_stock}</td>
+                                            <td data-label="Status">
                                                 {isLowStock ? (
                                                     <span className="badge badge-danger">⚠️ Low Stock</span>
                                                 ) : (

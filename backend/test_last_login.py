@@ -1,8 +1,8 @@
 import requests
 import json
 from werkzeug.security import check_password_hash
-from app import create_app
-from app.database import execute_query, execute_update
+from backend.app import create_app
+from backend.app.database import execute_query, execute_update
 
 def test_last_login():
     app = create_app()

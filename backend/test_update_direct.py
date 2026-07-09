@@ -1,5 +1,5 @@
-from app import create_app
-from app.database import execute_update, execute_query
+from backend.app import create_app
+from backend.app.database import execute_update, execute_query
 
 def test_update_direct():
     app = create_app()

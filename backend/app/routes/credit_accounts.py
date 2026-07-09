@@ -1,7 +1,7 @@
 from flask import jsonify, request
 from app.routes import api_bp
 from app.routes.auth import token_required
-from app.database import execute_insert, execute_query
+from backend.app.database import execute_insert, execute_query
 import traceback
 
 @api_bp.route('/credit-accounts', methods=['GET'])

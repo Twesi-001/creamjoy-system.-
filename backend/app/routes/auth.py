@@ -3,8 +3,8 @@ import datetime
 from flask import request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.routes import api_bp
-from app.config import Config
-from app.database import execute_query, execute_insert, execute_update  # Added execute_update
+from backend.app.config import Config
+from backend.app.database import execute_query, execute_insert, execute_update  # Added execute_update
 
 @api_bp.route('/auth/login', methods=['POST'])
 def login():

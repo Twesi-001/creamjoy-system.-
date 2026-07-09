@@ -1,5 +1,5 @@
 import pymysql
-from app.database import get_db_connection
+from backend.app.database import get_db_connection
 
 def check_connection():
     try:

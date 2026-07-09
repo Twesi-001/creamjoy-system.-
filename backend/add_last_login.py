@@ -1,5 +1,5 @@
-from backend.app.DB import create_app
-from backend.app.DB.database import execute_query
+from backend.app import create_app
+from backend.app.database import execute_query
 
 def add_last_login_column():
     app = create_app()

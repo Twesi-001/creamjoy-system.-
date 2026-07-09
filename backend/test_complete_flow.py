@@ -1,7 +1,7 @@
 import requests
 import json
-from app import create_app
-from app.database import execute_query
+from backend.app import create_app
+from backend.app.database import execute_query
 
 def test_complete_flow():
     app = create_app()

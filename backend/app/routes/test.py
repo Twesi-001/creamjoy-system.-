@@ -8,7 +8,7 @@ import traceback
 def test_db_route():
     """Test database connection"""
     try:
-        from app.database import test_connection
+        from backend.app.database import test_connection
         success = test_connection()
         if success:
             return jsonify({
@@ -44,7 +44,7 @@ def test_env_route():
 def test_customers_route():
     """Test getting customers"""
     try:
-        from app.database import execute_query
+        from backend.app.database import execute_query
         customers = execute_query("""
             SELECT customer_id, customer_name, location, training_phone, customer_type 
             FROM customers 
@@ -78,7 +78,7 @@ def test_create_route():
         if not name:
             return jsonify({'error': 'Customer name is required'}), 400
         
-        from app.database import execute_insert
+        from backend.app.database import execute_insert
         customer_id = execute_insert("""
             INSERT INTO customers (customer_name, location, training_phone, customer_type, notes)
             VALUES (%s, %s, %s, %s, %s)
