@@ -5,13 +5,10 @@ from flask import current_app
 import traceback
 import os
 
-
 def _get_connection():
     """Get MySQL database connection"""
-    # Try DATABASE_URL first (for Aiven cloud)
     database_url = current_app.config.get('DATABASE_URL')
     
-    # If DATABASE_URL exists, use it (Aiven cloud)
     if database_url:
         print("Using DATABASE_URL for connection")
         parsed_url = urlparse(database_url)
@@ -19,7 +16,7 @@ def _get_connection():
         if parsed_url.scheme not in ('mysql', 'mysql+mysqldb', 'mysqlclient'):
             raise RuntimeError('DATABASE_URL must use a MySQL scheme')
 
-        database_name = parsed_url.path.lstrip('/') or 'defaultdb'
+        database_name = parsed_url.path.lstrip('/') or 'creamjoy'
         query_options = parse_qs(parsed_url.query)
         
         connection_options = {
@@ -27,10 +24,10 @@ def _get_connection():
             'user': parsed_url.username,
             'password': parsed_url.password,
             'database': database_name,
-            'port': parsed_url.port or 22517,
+            'port': parsed_url.port or 4000, # Changed from 22517 to 4000 for TiDB
             'charset': query_options.get('charset', ['utf8mb4'])[0],
             'autocommit': False,
-            'connect_timeout': 30,
+            'connect_timeout': 15, # Reduced from 30 to fail faster if TiDB is unreachable
         }
         
         ssl_mode = query_options.get('ssl-mode', [''])[0]
@@ -38,12 +35,12 @@ def _get_connection():
             connection_options['ssl'] = {'ssl_mode': 'REQUIRED'}
             print("SSL mode: REQUIRED")
         
-        print(f"Connecting to  TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
+        print(f"Connecting to TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
         
         try:
             return pymysql.connect(**connection_options)
         except Exception as e:
-            print(f"Failed to connect to Aiven: {str(e)}")
+            print(f"Failed to connect to TiDB: {str(e)}")
             raise
     
     # Fallback to individual MySQL config (local development)
@@ -56,7 +53,7 @@ def _get_connection():
         'port': current_app.config.get('MYSQL_PORT', 3306),
         'charset': 'utf8mb4',
         'autocommit': False,
-        'connect_timeout': 30,
+        'connect_timeout': 15,
     }
     
     print(f"Connecting to local MySQL: {connection_options['host']}:{connection_options['port']}/{connection_options['database']}")
@@ -66,7 +63,6 @@ def _get_connection():
     except Exception as e:
         print(f"Failed to connect to local MySQL: {str(e)}")
         raise
-
 
 def execute_query(query, params=None):
     """Execute a SELECT query and return results"""
