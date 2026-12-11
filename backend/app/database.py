@@ -4,14 +4,24 @@ from pymysql.cursors import DictCursor
 from flask import current_app
 import traceback
 import os
-import time  # <--- ADDED THIS IMPORT
+import time
+from dbutils.pooled_db import PooledDB  # <--- ADDED THIS
+
+# Global pool variable
+_POOL = None
 
 def _get_connection():
-    """Get MySQL database connection"""
+    """Get MySQL database connection from pool"""
+    global _POOL
+    
+    # If pool exists, get connection from it
+    if _POOL is not None:
+        return _POOL.connection()
+
     database_url = current_app.config.get('DATABASE_URL')
     
     if database_url:
-        print("Using DATABASE_URL for connection")
+        print("Initializing TiDB Connection Pool...")
         parsed_url = urlparse(database_url)
         
         if parsed_url.scheme not in ('mysql', 'mysql+mysqldb', 'mysqlclient'):
@@ -36,23 +46,24 @@ def _get_connection():
             connection_options['ssl'] = {'ssl_mode': 'REQUIRED'}
             print("SSL mode: REQUIRED")
         
-        print(f"Connecting to TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
+        # Create Connection Pool
+        _POOL = PooledDB(
+            creator=pymysql,
+            maxconnections=5,   # Maximum 5 connections to TiDB
+            mincached=1,        # Keep 1 connection open when idle
+            maxcached=5,        # Max idle connections in pool
+            blocking=True,      # WAIT if all 5 are busy (prevents crashes)
+            maxusage=None,      # No limit on reuse
+            ping=1,             # Ping database to check connection health
+            **connection_options
+        )
         
-        # --- RETRY LOGIC START ---
-        max_retries = 3
-        for attempt in range(max_retries):
-            try:
-                return pymysql.connect(**connection_options)
-            except Exception as e:
-                print(f"Failed to connect to TiDB (Attempt {attempt + 1}/{max_retries}): {str(e)}")
-                if attempt == max_retries - 1:
-                    raise
-                time.sleep(1) # Wait 1 second before retrying
-        # --- RETRY LOGIC END ---
+        print(f"Connecting to TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
+        return _POOL.connection()
     
     # Fallback to individual MySQL config (local development)
     print("Using individual MySQL config for local connection")
-    connection_options = {
+    local_options = {
         'host': current_app.config.get('MYSQL_HOST', 'localhost'),
         'user': current_app.config.get('MYSQL_USER', 'root'),
         'password': current_app.config.get('MYSQL_PASSWORD', ''),
@@ -63,10 +74,10 @@ def _get_connection():
         'connect_timeout': 15,
     }
     
-    print(f"Connecting to local MySQL: {connection_options['host']}:{connection_options['port']}/{connection_options['database']}")
+    print(f"Connecting to local MySQL: {local_options['host']}:{local_options['port']}/{local_options['database']}")
     
     try:
-        return pymysql.connect(**connection_options)
+        return pymysql.connect(**local_options)
     except Exception as e:
         print(f"Failed to connect to local MySQL: {str(e)}")
         raise
@@ -90,7 +101,7 @@ def execute_query(query, params=None):
         if cursor:
             cursor.close()
         if connection:
-            connection.close()
+            connection.close() # With PooledDB, this returns the connection to the pool
 
 
 def execute_insert(query, params=None):
