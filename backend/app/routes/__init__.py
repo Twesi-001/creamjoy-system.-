@@ -21,4 +21,3 @@ from . import pack_sizes
 from . import staff 
 from . import dashboard 
 print("All routes registered!")
-from . import batch_test
