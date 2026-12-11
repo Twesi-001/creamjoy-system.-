@@ -18,7 +18,7 @@ from . import admin
 from . import test
 from . import flavours
 from . import pack_sizes
-from . import staff  # Make sure this line exists
-
+from . import staff 
+from . import dashboard 
 print("All routes registered!")
 from . import batch_test

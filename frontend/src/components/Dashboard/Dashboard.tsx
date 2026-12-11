@@ -4,7 +4,7 @@ import {
     Chart as ChartJS,
     CategoryScale,
     LinearScale,
-    BarElement,
+    BarElement
     Title,
     Tooltip,
     Legend,
@@ -14,15 +14,7 @@ import {
     Filler
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
-import {
-    BatchAPI,
-    OrderAPI,
-    DeliveryAPI,
-    CreditAPI,
-    CustomerAPI,
-    ProductAPI,
-    RawMaterialAPI
-} from '../../api/api';
+ from '../../api/api';
 import MetricCard from './MetricCard';
 import './Dashboard.css';
 
@@ -182,35 +174,24 @@ const Dashboard: React.FC = () => {
         return statusMap[status?.toLowerCase()] || 'badge-secondary';
     }, []);
 
-    const fetchDashboardData = useCallback(async (): Promise<void> => {
+       const fetchDashboardData = useCallback(async (): Promise<void> => {
         setLoading(true);
         setError('');
         try {
-            const [
-                batchesRes,
-                ordersRes,
-                deliveriesRes,
-                creditRes,
-                customersRes,
-                productsRes,
-                rawMaterialsRes
-            ] = await Promise.all([
-                BatchAPI.getAll(),
-                OrderAPI.getAll(),
-                DeliveryAPI.getAll(),
-                CreditAPI.getSummary(),
-                CustomerAPI.getAll(),
-                ProductAPI.getAll(),
-                RawMaterialAPI.getAll()
-            ]);
+            // 1. SINGLE API CALL (Make sure this URL matches your Render backend)
+            const response = await fetch('https://creamjoy-system.onrender.com/api/dashboard');
+            
+            if (!response.ok) throw new Error('Failed to fetch dashboard data');
+            const data = await response.json();
 
-            const batches = (batchesRes?.data || []) as Batch[];
-            const orders = (ordersRes?.data || []) as unknown as Order[];
-            const deliveries = (deliveriesRes?.data || []) as unknown as Delivery[];
-            const credit = (creditRes?.data || { total_outstanding: 0 }) as CreditSummary;
-            const customers = (customersRes?.data || []) as CustomerData[];
-            const products = (productsRes?.data || []) as unknown as Product[];
-            const rawMaterials = (rawMaterialsRes?.data || []) as RawMaterial[];
+            // 2. Extract data from the single JSON payload
+            const batches = (data.batches || []) as Batch[];
+            const orders = (data.orders || []) as Order[];
+            const deliveries = (data.deliveries || []) as Delivery[];
+            const credit = (data.credit || { total_outstanding: 0 }) as CreditSummary;
+            const customers = (data.customers || []) as CustomerData[];
+            const products = (data.products || []) as Product[];
+            const rawMaterials = (data.raw_materials || []) as RawMaterial[];
 
             const todayStr = getTodayStr();
             
@@ -322,7 +303,6 @@ const Dashboard: React.FC = () => {
             setLoading(false);
         }
     }, []);
-
     // ✅ Only fetch on mount (no auto-refresh)
     useEffect(() => {
         fetchDashboardData();
