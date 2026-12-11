@@ -4,6 +4,7 @@ from pymysql.cursors import DictCursor
 from flask import current_app
 import traceback
 import os
+import time  # <--- ADDED THIS IMPORT
 
 def _get_connection():
     """Get MySQL database connection"""
@@ -24,10 +25,10 @@ def _get_connection():
             'user': parsed_url.username,
             'password': parsed_url.password,
             'database': database_name,
-            'port': parsed_url.port or 4000, # Changed from 22517 to 4000 for TiDB
+            'port': parsed_url.port or 4000,
             'charset': query_options.get('charset', ['utf8mb4'])[0],
             'autocommit': False,
-            'connect_timeout': 15, # Reduced from 30 to fail faster if TiDB is unreachable
+            'connect_timeout': 15,
         }
         
         ssl_mode = query_options.get('ssl-mode', [''])[0]
@@ -37,11 +38,17 @@ def _get_connection():
         
         print(f"Connecting to TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
         
-        try:
-            return pymysql.connect(**connection_options)
-        except Exception as e:
-            print(f"Failed to connect to TiDB: {str(e)}")
-            raise
+        # --- RETRY LOGIC START ---
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                return pymysql.connect(**connection_options)
+            except Exception as e:
+                print(f"Failed to connect to TiDB (Attempt {attempt + 1}/{max_retries}): {str(e)}")
+                if attempt == max_retries - 1:
+                    raise
+                time.sleep(1) # Wait 1 second before retrying
+        # --- RETRY LOGIC END ---
     
     # Fallback to individual MySQL config (local development)
     print("Using individual MySQL config for local connection")
@@ -63,6 +70,7 @@ def _get_connection():
     except Exception as e:
         print(f"Failed to connect to local MySQL: {str(e)}")
         raise
+
 
 def execute_query(query, params=None):
     """Execute a SELECT query and return results"""
