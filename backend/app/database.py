@@ -38,7 +38,7 @@ def _get_connection():
             connection_options['ssl'] = {'ssl_mode': 'REQUIRED'}
             print("SSL mode: REQUIRED")
         
-        print(f"Connecting to Aiven: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
+        print(f"Connecting to  TiDB: {parsed_url.hostname}:{parsed_url.port}/{database_name}")
         
         try:
             return pymysql.connect(**connection_options)
