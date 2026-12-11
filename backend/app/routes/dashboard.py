@@ -14,8 +14,7 @@ def get_dashboard_data():
         raw_materials = execute_query("SELECT * FROM raw_materials")
         
         # Get credit summary
-        credit_query = execute_query("SELECT SUM(balance) as total_outstanding FROM credit_accounts")
-        credit = credit_query[0] if credit_query else {"total_outstanding": 0}
+credit_query = execute_query("SELECT SUM(amount_ugx - amount_paid_ugx) as total_outstanding FROM credit_accounts WHERE status != 'paid'")        credit = credit_query[0] if credit_query else {"total_outstanding": 0}
 
         return jsonify({
             "batches": batches,
