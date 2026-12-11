@@ -1,6 +1,6 @@
 from flask import jsonify
-from . import api_bp  # Import the blueprint you already defined
-from ..database import execute_query # Adjust the import if your database.py is elsewhere
+from . import api_bp
+from ..database import execute_query
 
 @api_bp.route('/dashboard', methods=['GET'])
 def get_dashboard_data():
@@ -13,8 +13,15 @@ def get_dashboard_data():
         products = execute_query("SELECT * FROM products")
         raw_materials = execute_query("SELECT * FROM raw_materials")
         
-        # Get credit summary
-credit_query = execute_query("SELECT SUM(amount_ugx - amount_paid_ugx) as total_outstanding FROM credit_accounts WHERE status != 'paid'")        credit = credit_query[0] if credit_query else {"total_outstanding": 0}
+        # Get credit summary (SAFELY with try/except)
+        try:
+            credit_query = execute_query(
+                "SELECT SUM(amount_ugx - amount_paid_ugx) as total_outstanding FROM credit_accounts WHERE status != 'paid'"
+            )
+            credit = credit_query[0] if credit_query else {"total_outstanding": 0}
+        except Exception as e:
+            print(f"Credit query failed: {e}")
+            credit = {"total_outstanding": 0}
 
         return jsonify({
             "batches": batches,
