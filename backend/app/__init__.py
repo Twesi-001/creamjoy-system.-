@@ -25,7 +25,6 @@ def create_app():
         "https://creamjoy-system-in97-git-main-twesi-001-s-projects.vercel.app",
         "http://localhost:3000",
         "http://localhost:5173",
-        "https://creamjoy-frontend.vercel.app",
     ]
     
     CORS(app, 
@@ -62,6 +61,7 @@ def create_app():
             }
         }, 200
     
+    # 1. Standard Health Route
     @app.route('/health')
     def health():
         database_status = 'connected'
@@ -76,5 +76,10 @@ def create_app():
             'version': '1.0.0',
             'database': database_status
         }, 200
+
+    # 2. API Health Route (fixes the CORS error on the frontend)
+    @app.route('/api/health')
+    def api_health():
+        return {'status': 'ok'}, 200
     
     return app
