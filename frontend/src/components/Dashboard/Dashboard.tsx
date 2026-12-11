@@ -4,7 +4,7 @@ import {
     Chart as ChartJS,
     CategoryScale,
     LinearScale,
-    BarElement
+    BarElement,
     Title,
     Tooltip,
     Legend,
@@ -14,7 +14,6 @@ import {
     Filler
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
- from '../../api/api';
 import MetricCard from './MetricCard';
 import './Dashboard.css';
 
@@ -30,7 +29,6 @@ ChartJS.register(
     LineElement,
     Filler
 );
-
 // ============ TYPE DEFINITIONS ============
 
 interface Batch {
